@@ -69,3 +69,4 @@ Cambios de alcance: se quitó la estructura/CAD (otra sección) y se agregó el 
 - Sin clave al entrar: la nube guarda datos legibles. El cifrado queda solo en la exportación (ZIP AES-256, contraseña nueva por exportación).
 - Botón "Exportar cronograma" (texto WhatsApp, .ics, HTML, PDF; sin detalles de nodos).
 - Nodo Frecuencias: evalúa `data/bands.json` (hipótesis Art. 5, a verificar con CNAF/SIGET) y genera "Bandas candidatas".
+- Centro de nodos (🧠): pantalla grande con documentos (ver/editar), indicaciones por nodo e interior privado cifrado (AES-256-GCM, clave de acceso solo del dueño; `data/interior.enc.json`).
