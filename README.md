@@ -71,3 +71,4 @@ Cambios de alcance: se quitó la estructura/CAD (otra sección) y se agregó el 
 - Nodo Frecuencias: evalúa `data/bands.json` (hipótesis Art. 5, a verificar con CNAF/SIGET) y genera "Bandas candidatas".
 - Centro de nodos (🧠): pantalla grande con documentos (ver/editar), indicaciones por nodo e interior privado cifrado (AES-256-GCM, clave de acceso solo del dueño; `data/interior.enc.json`).
 - Visor de documentos tipo Word (páginas A4, descarga .doc/PDF), nodos continuos (sin pausa por nombre, temas infinitos, revisión rotativa) y pestaña 📈 Avance (evidencia en la nube).
+- Cerebro por nodo (neuronas = datos reales generados), mente unificada y panel de estado dentro del Centro de nodos (interior privado).
