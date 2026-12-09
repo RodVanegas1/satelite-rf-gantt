@@ -59,7 +59,7 @@ function fmPut(f){ const e=forms[f.id]; if(f.local)return; sync.put("forms",f.id
 /* confirmado de origen: lo que el equipo ya dijo sin ambigüedad (memoria del proyecto) */
 const F03BASE={"2.6":"Telemetría, telecomando y recepción de datos científicos (radiación y campo electromagnético) de un satélite científico, recibidos por la estación terrena del propio equipo."};
 function fmSeed(){ let ch=false; for(const id in F03BASE){ if(!forms[id]){ forms[id]={v:F03BASE[id],st:"conf",src:"Memoria del proyecto (dicho por el equipo)",by:"proyecto",t:Date.now()}; ch=true; const f=F03.find(x=>x.id===id); if(f)fmPut(f) } } if(ch)fmSave() }
-function fmSet(id,v,st,src,by){ const f=F03.find(x=>x.id===id); if(!f)return; v=String(v||"").trim().slice(0,400);
+function fmSet(id,v,st,src,by){ const f=F03.find(x=>x.id===id); if(!f)return; v=String(v||"").trim().slice(0,400); if(!v||/PENDIENTE|^[*,\s]+$/i.test(v)||/^N$/.test(id))return;
   if(!v){ delete forms[id]; fmSave(); if(!f.local)sync.del("forms",id.replace(/\./g,"_")); return }
   forms[id]={v,st,src:src||"",by:by||who()||"sistema",t:Date.now()}; fmSave(); fmPut(f) }
 function fmStats(){ const R=F03.filter(f=>f.req&&!f.human), c=R.filter(f=>forms[f.id]&&forms[f.id].st==="conf").length, p=R.filter(f=>forms[f.id]).length;
@@ -67,7 +67,7 @@ function fmStats(){ const R=F03.filter(f=>f.req&&!f.human), c=R.filter(f=>forms[
   return {total:R.length,conf:c,filled:p,missing:R.length-p,bySec} }
 /* el Redactor lee líneas «Campo: valor» de los archivos subidos */
 function fmScan(){ let found=0;
-  for(const fl of Object.values(files)){ if(fl.gen||/GT-InAdERTH|F03/i.test(fl.name))continue; const text=ftext[fl.id]; if(!text)continue;
+  for(const fl of Object.values(files)){ if(fl.gen||/^F-(gen|v)-/.test(fl.id)||/GT-InAdERTH|F03|versi[oó]n mejorada/i.test(fl.name))continue; const text=ftext[fl.id]; if(!text)continue;
     for(const raw of text.split(/\r?\n/)){ const line=raw.replace(/^[\s\-•*·\d.)]+/,"").trim(); const m=line.match(/^([^:=|]{3,70})[:=]\s*(.{1,200})$/); if(!m)continue;
       const k=m[1].toLowerCase().trim(), val=m[2].trim(); if(!val||/\[PENDIENTE|^(pendiente|por definir|n\/d|tbd|\?+|—|-)$/i.test(val))continue;
       // la clave más específica (más larga) gana
@@ -112,5 +112,5 @@ function renderForm(){
   el.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{ if(!guard(()=>b.onclick()))return; const id=b.dataset.ok, e=forms[id]; if(!e)return; e.st="conf"; e.by=who(); e.t=Date.now(); fmSave(); const f=F03.find(x=>x.id===id); if(f)fmPut(f); sync.log(`confirmó el campo F03 ${id}`); stepRed() });
 }
 /* nube: los campos no locales viajan con el resto; se mezclan sin pisar los locales */
-function fmMerge(remote){ if(!remote||typeof remote!=="object")return; for(const [k,e] of Object.entries(remote)){ if(!e||typeof e.v!=="string")continue; const id=k.replace(/_/g,"."); const f=F03.find(x=>x.id===id); if(!f||f.local)continue; if(!forms[id]||(+e.t||0)>(+forms[id].t||0))forms[id]=e } fmSave() }
+function fmMerge(remote){ if(!remote||typeof remote!=="object")return; for(const [k,e] of Object.entries(remote)){ if(!e||typeof e.v!=="string"||/PENDIENTE/i.test(e.v))continue; const id=k.replace(/_/g,"."); const f=F03.find(x=>x.id===id); if(!f||f.local)continue; if(!forms[id]||(+e.t||0)>(+forms[id].t||0))forms[id]=e } fmSave() }
 window.addEventListener("DOMContentLoaded",()=>{ fmSeed(); renderForm() });
