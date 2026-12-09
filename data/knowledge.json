@@ -1,1 +1,95 @@
-[]
+[
+ {
+  "id": "K-bc19b8ed",
+  "type": "research",
+  "topic": "Ultra alta frecuencia",
+  "title": "UHF",
+  "text": "UHF o frecuencia ultraalta es una banda del espectro electromagnético que ocupa el rango de frecuencias de 300 megahercios a 3 gigahercios. En esta banda se produce la propagación por onda espacial troposférica, con una atenuación adicional máxima de 1 decibelio si existe despejamiento de la primera zona de Fresnel.",
+  "url": "https://es.wikipedia.org/wiki/UHF",
+  "conf": "enciclopedia",
+  "rel": "",
+  "group": "rf",
+  "tasks": [
+   "T-010",
+   "T-011"
+  ],
+  "by": "nodo Investigador (workflow)",
+  "t": 1796847085670,
+  "v": 1,
+  "sig": "Banda UHF mencionada para la antena del CubeSat"
+ },
+ {
+  "id": "K-6933535",
+  "type": "research",
+  "topic": "CubeSat",
+  "title": "CubeSat",
+  "text": "CubeSat es un estándar de diseño de nanosatélites, cuya estructura es escalable en cubos de 10 cm de arista y masa inferior a 1,33 kg.",
+  "url": "https://es.wikipedia.org/wiki/CubeSat",
+  "conf": "enciclopedia",
+  "rel": "",
+  "group": "rf",
+  "tasks": [
+   "T-013",
+   "T-020"
+  ],
+  "by": "nodo Investigador (workflow)",
+  "t": 1796847086282,
+  "v": 1,
+  "sig": "Plataforma del satélite"
+ },
+ {
+  "id": "K-101cf285",
+  "type": "research",
+  "topic": "Balance de enlace",
+  "title": "Balance neto",
+  "text": "El balance neto o medición neta de electricidad es un esquema de utilidad general para el uso y pago del recurso en el cual un cliente que genera su propia energía eléctrica puede compensar los saldos de energía de manera instantánea o diferida, permitiendo a los consumidores la producción individual de energía para su propio consumo, compatibilizando su curva de producción con su curva de demanda.",
+  "url": "https://es.wikipedia.org/wiki/Balance_neto",
+  "conf": "enciclopedia",
+  "rel": "",
+  "group": "rf",
+  "tasks": [
+   "T-033"
+  ],
+  "by": "nodo Investigador (workflow)",
+  "t": 1796847086945,
+  "v": 1,
+  "sig": "Cálculo de potencia/ganancia/pérdidas del enlace"
+ },
+ {
+  "id": "K-4216003a",
+  "type": "research",
+  "topic": "Efecto Doppler",
+  "title": "Efecto Doppler",
+  "text": "El efecto Doppler es el cambio de frecuencia aparente de una onda producido por el movimiento relativo de la fuente respecto a su observador.",
+  "url": "https://es.wikipedia.org/wiki/Efecto_Doppler",
+  "conf": "enciclopedia",
+  "rel": "",
+  "group": "rf",
+  "tasks": [
+   "T-033",
+   "T-020"
+  ],
+  "by": "nodo Investigador (workflow)",
+  "t": 1796847087523,
+  "v": 1,
+  "sig": "Corrimiento de frecuencia en órbita baja"
+ },
+ {
+  "id": "K-f1d5e481",
+  "type": "research",
+  "topic": "Órbita terrestre baja",
+  "title": "Órbita terrestre baja",
+  "text": "Una órbita terrestre baja, OTB o LEO, es una órbita alrededor de la Tierra entre la atmósfera y el cinturón de radiación de Van Allen, con un ángulo bajo de inclinación.",
+  "url": "https://es.wikipedia.org/wiki/%C3%93rbita_terrestre_baja",
+  "conf": "enciclopedia",
+  "rel": "",
+  "group": "rf",
+  "tasks": [
+   "T-013"
+  ],
+  "by": "nodo Investigador (workflow)",
+  "t": 1796847088138,
+  "v": 1,
+  "sig": "Tipo de órbita y tiempos de visibilidad"
+ }
+]
