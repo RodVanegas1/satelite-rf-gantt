@@ -387,7 +387,7 @@ function renderFiles(){
 }
 function renderLog(){ $("#p-lg").innerHTML=`<div class="lg">${localLog.length?localLog.slice().reverse().map(e=>`<div><b>${esc(e.by)}</b> ${esc(e.msg)}<br><small>${new Date(e.t).toLocaleString("es-SV")}</small></div>`).join(""):'<div class="empty">Sin cambios todavía.</div>'}</div>` }
 function showTab(p){$$(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));$$(".pane").forEach(x=>x.classList.toggle("on",x.id==="p-"+p))}
-$$(".tabs button").forEach(b=>b.onclick=()=>{showTab(b.dataset.p);if(b.dataset.p==="fi")renderFiles();if(typeof renderExtra==="function")renderExtra()});
+$$(".tabs button").forEach(b=>b.onclick=()=>{showTab(b.dataset.p);if(b.dataset.p==="fi")renderFiles();if(typeof renderExtra==="function")renderExtra();if(typeof renderEvid==="function")renderEvid()});
 
 /* el archivo original también va a la nube (≤3 MB) para que cualquiera lo abra/descargue desde su sesión */
 const BLOBMAX=3*1024*1024;
@@ -401,7 +401,7 @@ async function openFile(id){
   if(!blob&&sync.base){ try{ const r=await fetch(blobUrl(id)); const d=(await sec.dec(await r.json())).v; if(d&&d.b64){ const bin=atob(d.b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); blob=new Blob([u],{type:d.type}) } }catch{} }
   if(!blob){ toast(f.cloud===false?"Archivo >3 MB: solo está su texto y resumen en la nube":"El archivo original no está disponible"); return }
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000) }
-function viewText(id){ const t=ftext[id]; if(!t){toast("Sin texto extraído");return} openX(`<h3>${esc(files[id].name)}</h3><pre style="white-space:pre-wrap;max-height:60vh;overflow:auto;font-size:12px">${esc(t)}</pre><form method="dialog"><button class="mini">Cerrar</button></form>`) }
+function viewText(id){ if(typeof docView==="function")return docView(id); const t=ftext[id]; if(!t){toast("Sin texto extraído");return} toast("Sin visor") }
 async function addFiles(list){if(!guard(()=>addFiles(list)))return;
   for(const f of list){
     if(f.size>15*1024*1024){toast(`«${f.name}» supera 15 MB`);continue}

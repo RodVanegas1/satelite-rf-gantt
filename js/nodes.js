@@ -31,7 +31,13 @@ const clip=(s,n)=>String(s==null?"":s).replace(/\s+/g," ").trim().slice(0,n);
 const kid=(type,key)=>"K-"+hash32(type+"|"+key);
 let _kbT=0; const kbSave=()=>{ clearTimeout(_kbT); _kbT=setTimeout(()=>lsSet("kb",kb),700) };
 const nsSave=()=>lsSet("nstate",nstate);
-function learnAdd(node,msg){ learnLog.push({t:Date.now(),node,msg:clip(msg,240)}); learnLog=learnLog.slice(-200); lsSet("learn",learnLog) }
+function learnAdd(node,msg){ const e={t:Date.now(),node,msg:clip(msg,240)}; learnLog.push(e); learnLog=learnLog.slice(-200); lsSet("learn",learnLog);
+  try{ if(sync.base&&!window._noEvid)fetch(`${sync.base}/evid.json`,{method:"POST",body:JSON.stringify({...e,by:(typeof who==="function"&&who())||"nodos"})}).catch(()=>{}) }catch{} }
+async function evidPull(){ if(!sync.base)return window._evid||[]; try{ const r=await fetch(`${sync.base}/evid.json?orderBy="$key"&limitToLast=150`); const d=await r.json(); window._evid=Object.values(d||{}).filter(x=>x&&x.t).sort((a,b)=>b.t-a.t) }catch{} return window._evid||[] }
+async function evidPrune(){ if(!sync.base)return; try{ const ks=Object.keys(await (await fetch(`${sync.base}/evid.json?shallow=true`)).json()||{}).sort(); for(const k of ks.slice(0,Math.max(0,ks.length-600)))await fetch(`${sync.base}/evid/${k}.json`,{method:"DELETE"}) }catch{} }
+function evidHtml(list,max){ list=(list&&list.length?list:learnLog.slice().reverse()).slice(0,max||40); const IC=Object.fromEntries(NODES.map(n=>[n.id,n.icon])), cnt={}; list.forEach(e=>cnt[e.node]=(cnt[e.node]||0)+1);
+  const day=Date.now()-86400000, d24=list.filter(e=>e.t>day).length;
+  return `<div class="syn">${d24} acciones en las últimas 24 h · ${Object.entries(cnt).map(([k,v])=>(IC[k]||"")+" "+v).join("  ")}</div>`+list.map(e=>`<div class="note" style="margin:3px 0;border-left:2px solid #22d3ee;padding-left:6px"><b>${IC[e.node]||""} ${esc(e.node)}</b> · ${esc(ago(e.t))}${e.by?" · "+esc(e.by):""}<br>${esc(e.msg)}</div>`).join("")||'<p class="note">Aún sin eventos.</p>' }
 function kbUpsert(e,o={}){
   const id=e.id||kid(e.type,(e.url||"")+"|"+(e.topic||e.title)), prev=kb[id];
   const rec={id,type:e.type,topic:clip(e.topic||e.title,200),title:clip(e.title||e.topic,200),text:clip(e.text,1500),url:e.url||"",conf:e.conf||"",rel:e.rel||"",group:e.group||"",tasks:toArr(e.tasks).slice(0,6).map(String),by:e.by||"nodo",t:Date.now(),v:((prev&&prev.v)||0)+1,sig:e.sig||""};
@@ -90,8 +96,14 @@ function dynamicTopics(){
   if(mf.orgs.includes("CNAF"))out.push({q:"Cuadro Nacional de Atribución de Frecuencias",dom:"reg",hint:["T-031"],why:"CNAF citado en los archivos"});
   return out;
 }
+const EXTRA_TOPICS=["Efecto Doppler","Pérdidas en el espacio libre","Relación señal a ruido","Modulación FSK","Modulación BPSK","Codificación de canal","Código Reed-Solomon","Protocolo AX.25","Antena dipolo","Antena yagi","Polarización de antenas","Polarización circular","Ganancia de antena","Temperatura de ruido","Figura de ruido","Amplificador de bajo ruido","Amplificador de potencia RF","Órbita terrestre baja","Órbita heliosíncrona","Elementos keplerianos","Predicción de pasos de satélite","Estación terrena","Rotor de antena","Radio definida por software","Unión Internacional de Telecomunicaciones","Reglamento de Radiocomunicaciones","Servicio de investigación espacial","Servicio de aficionados por satélite","Coordinación de frecuencias","Interferencia electromagnética","Densidad espectral de potencia","Ancho de banda","Tasa de error de bits","Margen de enlace","Desvanecimiento","Atenuación atmosférica","Rotación de Faraday","Telemetría","Telecomando","Banda UHF","Banda VHF","Banda S","Satélite de aficionados","Cálculo de enlace satelital","Sistema de comunicaciones de CubeSat","Radioenlace","Espectro radioeléctrico","Asignación de frecuencias","Licencia de radiofrecuencia","Seguridad de comunicaciones satelitales","Cifrado AES","Autenticación de telecomandos","Compatibilidad electromagnética","Pruebas ambientales de satélites","Vibración y vacío térmico","Japan Aerospace Exploration Agency","Estación Espacial Internacional","Despliegue de CubeSats desde la ISS","Basura espacial","Mitigación de desechos orbitales"];
+const VAR_SUF=["aplicaciones","normativa","ejemplos","historia","parámetros típicos"];
+function infiniteTopics(){ const out=EXTRA_TOPICS.map(q=>({q,dom:"rf",hint:[],why:"Ampliación continua de conocimiento"}));
+  const tn=Object.values(tasks).filter(t=>t.name&&t.name.length>12).map(t=>({q:t.name.replace(/[:\/].*$/,"").slice(0,60),dom:"rf",hint:[t.id],why:"Tema derivado de la tarea "+t.id}));
+  out.push(...tn); let r=nstate.round||0; return {out,r} }
 function topicQueue(){
   const all=[...nstate.custom.map(c=>({q:c.q,dom:c.dom||"rf",hint:[],why:"Tema agregado por "+c.by,custom:true})),...TOPICS,...dynamicTopics()], seen=new Set(), now=Date.now();
+  const I=infiniteTopics(); all.push(...I.out); if(nstate.round){ for(let k=1;k<=nstate.round;k++)EXTRA_TOPICS.concat(TOPICS.map(t=>t.q)).forEach(b=>all.push({q:b+" "+VAR_SUF[(k-1)%VAR_SUF.length],dom:"rf",hint:[],why:"Revisión ampliada (ronda "+k+")"})) }
   return all.filter(t=>{ if(seen.has(t.q))return false; seen.add(t.q); const d=nstate.done[t.q]; if(kb[kid("research",t.q)])return false; if(d&&d.ok)return false; if(d&&d.fail&&now-d.t<30*60000)return false; return true });
 }
 
@@ -173,7 +185,7 @@ async function stepReg(){
 }
 async function stepInv(){
   if(Date.now()<_offlineUntil){ rest("inv","Sin acceso a fuentes; reintenta en unos minutos",0); ns.inv.status="off"; return }
-  const q=topicQueue()[0]; if(!q){ rest("inv","Sin temas pendientes (agrega uno abajo)",0); return }
+  let q=topicQueue()[0]; if(!q){ nstate.round=(nstate.round||0)+1; nsSave(); learnAdd("inv","agotó la lista; abre la ronda "+nstate.round+" de ampliación"); q=topicQueue()[0]; if(!q){ rest("inv","Buscando nuevos temas…",0); return } }
   work("inv","Investigando: "+q.q); const r=await wikiLookup(q.q);
   if(r.ok){
     const rel=relScore(q.q,r.title,r.text), id=kid("research",q.q);
@@ -186,8 +198,14 @@ async function stepInv(){
     else{ rest("inv",`Sin resultados útiles para «${q.q}»`,0); learnAdd("inv",`sin resultados útiles: ${q.q}`) }
   }
 }
+async function stepRevisa(){
+  const L=Object.values(tasks).filter(t=>t.type==="task"||!t.type).sort((a,b)=>String(a.id).localeCompare(String(b.id))); if(!L.length)return;
+  nstate.rv=((nstate.rv||0)+1)%L.length; const t=L[nstate.rv]; work("coh","Revisando "+t.id+"…");
+  const ev=DOCS.filter(d=>d.tasks.some(x=>x[0]===t.id)&&files["F-gen-"+d.key]).map(d=>d.name.replace(/\.md$/,"")), deps=toArr(t.deps||t.dep).length;
+  const faltan=[]; if(!(+t.progress>0))faltan.push("sin avance"); if(!t.owner&&!t.resp)faltan.push("sin responsable"); if(!ev.length)faltan.push("sin documento de evidencia");
+  learnAdd("coh",`revisó ${t.id} «${clip(t.name,50)}»: ${t.progress||0}% · ${ev.length} doc(s) de evidencia · ${faltan.length?"falta: "+faltan.join(", "):"sin hallazgos"}`); nsSave(); rest("coh","Revisó "+t.id,1) }
 async function stepMem(){
-  work("mem","Consolidando el conocimiento…"); const E=Object.values(kb);
+  work("mem","Consolidando el conocimiento…"); if(nCycle%60===1)evidPrune(); const E=Object.values(kb);
   E.filter(e=>e.type==="research"&&!toArr(e.tasks).length).forEach(e=>{ e.tasks=relatedTasks(e.title+" "+e.text); kbSave() });
   if(E.length>700){ E.filter(e=>e.type==="research"&&e.rel==="baja").sort((a,b)=>a.t-b.t).slice(0,E.length-650).forEach(e=>{ delete kb[e.id]; sync.del("kb",e.id) }); kbSave() }
   const by={}; Object.values(kb).forEach(e=>by[e.type]=(by[e.type]||0)+1);
@@ -195,9 +213,9 @@ async function stepMem(){
 }
 async function nodesTick(force){
   if(_nbusy||(!nRunning&&!force))return;
-  if(!who()){ NODES.forEach(n=>{ ns[n.id].status="pause"; ns[n.id].doing="Esperando tu nombre para trabajar" }); renderNodes(); return }
+  
   _nbusy=true; nCycle++; _aiTick=false;
-  try{ for(const [id,step] of [["coh",stepCoh],["sint",stepSint],["rf",stepRF],["reg",stepReg],["inv",stepInv],["doc",stepDoc],["red",stepRed],["plan",stepPlan],["ped",stepQueue],["frec",stepFrec],["mem",stepMem]]){
+  try{ for(const [id,step] of [["coh",stepCoh],["coh",stepRevisa],["sint",stepSint],["rf",stepRF],["reg",stepReg],["inv",stepInv],["doc",stepDoc],["red",stepRed],["plan",stepPlan],["ped",stepQueue],["frec",stepFrec],["mem",stepMem]]){
       try{ await step() }catch(e){ ns[id].status="error"; ns[id].doing="Error: "+clip(e.message||e,90); learnAdd(id,"error: "+clip(e.message||e,100)); logHealth("fallo","nodo "+id+": "+(e.message||e)) } } }
   finally{ _nbusy=false; renderNodes() }
 }
@@ -249,7 +267,7 @@ async function loadSharedKnowledge(){
     if(c){ heal(); lsSet("kb",kb); learnAdd("mem",`cargó ${c} entrada(s) del conocimiento compartido (workflow)`); renderNodes() } }catch{}
 }
 function renderExtra(al){ if(typeof renderHealth==="function")renderHealth(); renderNodes(); if(typeof renderForm==="function")renderForm(); if(typeof renderLive==="function")renderLive(); if(typeof renderQueue==="function")renderQueue(); const pf=$("#p-fi"); if(pf&&pf.classList.contains("on")&&!(document.activeElement&&pf.contains(document.activeElement)))renderFiles() }
-window.addEventListener("DOMContentLoaded",()=>{ setTimeout(()=>nodesTick(),3000); setInterval(()=>nodesTick(),20000); loadSharedKnowledge(); setInterval(loadSharedKnowledge,600000) });
+window.addEventListener("DOMContentLoaded",()=>{ setTimeout(()=>nodesTick(),3000); setInterval(()=>nodesTick(),8000); loadSharedKnowledge(); setInterval(loadSharedKnowledge,600000) });
 
 /* ---------- nodo Frecuencias: candidatas Art. 5 (hipótesis, nunca una elección) ---------- */
 let BANDS=null;

@@ -70,3 +70,4 @@ Cambios de alcance: se quitó la estructura/CAD (otra sección) y se agregó el 
 - Botón "Exportar cronograma" (texto WhatsApp, .ics, HTML, PDF; sin detalles de nodos).
 - Nodo Frecuencias: evalúa `data/bands.json` (hipótesis Art. 5, a verificar con CNAF/SIGET) y genera "Bandas candidatas".
 - Centro de nodos (🧠): pantalla grande con documentos (ver/editar), indicaciones por nodo e interior privado cifrado (AES-256-GCM, clave de acceso solo del dueño; `data/interior.enc.json`).
+- Visor de documentos tipo Word (páginas A4, descarga .doc/PDF), nodos continuos (sin pausa por nombre, temas infinitos, revisión rotativa) y pestaña 📈 Avance (evidencia en la nube).

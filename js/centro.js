@@ -10,7 +10,7 @@ async function decInterior(key){
 function cnOpen(){
   let o=$("#cn"); if(!o){ o=document.createElement("div"); o.id="cn"; document.body.appendChild(o) }
   o.style.cssText="position:fixed;inset:0;z-index:50;background:#0a1020;color:var(--ink);display:flex;flex-direction:column;overflow:hidden";
-  document.body.style.overflow="hidden"; cnRender(); if(!cnOpen._t)cnOpen._t=setInterval(()=>{ if($("#cn")&&$("#cn").style.display!=="none")cnRender(true) },4000) }
+  document.body.style.overflow="hidden"; cnRender(); if(!cnOpen._t)cnOpen._t=setInterval(()=>{ if($("#cn")&&$("#cn").style.display!=="none")evidPull().then(()=>cnRender(true)) },5000) }
 function cnClose(){ const o=$("#cn"); if(o)o.style.display="none"; document.body.style.overflow="" }
 function cnNet(id){ const d=_cn.inner&&_cn.inner.nodos[id]; if(!d)return ""; const cols=[d.entradas,...d.capas,d.salidas]; const W=720,H=300,cw=W/cols.length, work=ns[id]&&ns[id].status==="work"; const P=[];
   cols.forEach((c,i)=>{ const col=[]; c.forEach((t,j)=>col.push({x:cw*i+cw/2,y:H/(c.length+1)*(j+1),t})); P.push(col) });
@@ -31,6 +31,7 @@ function cnRender(soft){
    <div style="overflow:auto"><h3 style="margin:0">${N.icon} ${esc(N.name)} <small style="color:var(--mute)">· ${esc(s.status)}</small></h3><p class="note">${esc(N.desc)}</p>
     <h4>Dar indicaciones a este nodo</h4><div class="nstat"><input id="cn_in" placeholder="Ej.: progreso T-020 60 · campo 2.8: modelo X · investiga GMSK" style="flex:1" maxlength="600"><button class="mini primary" id="cn_send">Enviar</button></div>
     <h4>Lo último que aprendió</h4>${learn.length?learn.map(l=>`<div class="note" style="margin:2px 0">${esc(ago(l.t))} · ${esc(l.msg)}</div>`).join(""):'<p class="note">Aún nada.</p>'}
+    <h4>📈 Evidencia de avance (todos los nodos, en vivo)</h4><div style="max-height:220px;overflow:auto">${evidHtml(window._evid,25)}</div>
     <h4>🧠 Interior (privado)</h4>${inner}
     ${_cn.inner?`<h4>Conocimiento guardado</h4><ul class="note">${_cn.inner.conocimiento.map(k=>`<li>${esc(k)}</li>`).join("")}</ul><p class="note">${esc(_cn.inner.aviso)}</p>`:""}</div>
    <div style="overflow:auto"><h4 style="margin-top:0">📄 Documentos (${docs.length})</h4>${docs.map(f=>`<div class="fund" style="padding:6px 8px"><div class="top"><b style="font-size:12px;word-break:break-word">${esc(f.name)}</b></div><div class="note" style="margin:2px 0">${esc(f.group||"")} · ${esc(f.by||"")} ${f.ver?"· v"+f.ver:""}</div><button class="mini" data-v="${esc(f.id)}">👁 Ver</button> <button class="mini" data-e="${esc(f.id)}">✏ Editar</button></div>`).join("")}</div></div>`;
