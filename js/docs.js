@@ -109,31 +109,218 @@ ${G.map(g=>`- ${g}: ${pr(g)} %`).join("\n")}
 ${ms.map(t=>`- ${t.start} — ${t.name} (${prog(t)} %${t.status==="plan"||t.type==="mt"?" · estimado":""})`).join("\n")}
 `}
 function docF03(){ return `# Hoja de llenado F03 (GT-InAdERTH-F03) — estado\n${fmStats().conf} confirmados · ${fmStats().filled} llenos · faltan ${fmStats().missing} de ${fmStats().total}\n\n| Campo | Etiqueta | Valor | Estado |\n|---|---|---|---|\n${F03.map(f=>{ const e=forms[f.id]; return `| ${f.id} | ${f.label} | ${e?String(e.v).replace(/\|/g,"/"):""} | ${e?(e.st==="conf"?"confirmado":"propuesto"):(f.human?"lo hace el firmante":"PENDIENTE")} |` }).join("\n")}\n`}
+const numIn=(id,re)=>{ const e=forms[id]; if(!e)return null; const m=String(e.v).match(re||/[\d.]+/); return m?parseFloat(m[0]):null };
+function docArq(){ return `# Arquitectura de comunicaciones y matriz de enlaces — BORRADOR
+Estado: la arquitectura aún NO está definida por el equipo (¿TC, TM y datos científicos comparten radio y banda o usan enlaces separados?). No se asume nada: lo pendiente se marca.
+
+## Diagrama lógico (a confirmar)
+Estación terrena ⇄ Satélite · segmentos: telecomando (subida), telemetría (bajada), datos científicos (bajada).
+
+## Matriz maestra de enlaces
+| Enlace | Dirección | Función | Frecuencia | Modulación | Potencia | Estado |
+|---|---|---|---|---|---|---|
+| L-01 Telecomando (TC) | Tierra → satélite | Comandos de operación | ${fv("2.17","frecuencia de subida")} | ${fv("2.4","modulación")} | ${fv("2.16","potencia")} | No definido |
+| L-02 Telemetría (TM) | Satélite → Tierra | Estado y salud | ${fv("2.38","frecuencia de bajada")} | ${fv("2.4","modulación")} | [PENDIENTE] | No definido |
+| L-03 Datos científicos | Satélite → Tierra | Radiación y campo electromagnético | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | No definido |
+| L-04 Otros | Según arquitectura | Por definir | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | No definido |
+
+## Datos conocidos
+- Banda UHF mencionada por el equipo (no es una frecuencia concreta).
+- Antena del satélite: ISISPACE ANTS1; rango declarado por el fabricante 145–868 MHz, 50 Ω, potencia RF máxima en puertos 2 W (no son bandas autorizadas).
+- Los datos serán recibidos por la estación terrena del propio equipo.
+
+## Pendiente (responsable)
+Modelo y frecuencias del transceptor (Mauricio) · integración antena–transceptor · estación terrena (equipo de estación) · volumen de datos y modo de descarga (carga útil).
+`}
+function docReg(){ return `# Análisis regulatorio preliminar — BORRADOR
+Nada aquí es una autorización. Lo no confirmado queda como hipótesis.
+
+## Clasificación del servicio por enlace (hipótesis)
+| Servicio | ¿Posible? | Condición |
+|---|---|---|
+| Investigación espacial (SRS) | Posible | Si la misión estudia científicamente el entorno espacial |
+| Exploración de la Tierra por satélite (EESS) | Posible | Si se observan características de la Tierra o fenómenos terrestres |
+| Operaciones espaciales (TT&C) | Por analizar | Según servicio y disposiciones aplicables |
+| Aficionados por satélite | Condicional | Solo con operación genuina de aficionados; lo educativo/científico no la autoriza |
+El sensor no determina el servicio del transmisor: se analiza enlace por enlace.
+
+## Autoridades y roles
+- **SIGET**: autoridad nacional; autorizaciones de satélite y estación terrena; Administración de El Salvador ante la UIT.
+- **UIT**: marco internacional; API (publicación anticipada) y CR (solicitud de coordinación) según banda, servicio y notas del Cuadro de atribución; presentación electrónica (SpaceCap/GIMS) por la Administración.
+- **IARU**: coordinación técnica solo para el servicio de aficionados; no otorga permisos legales; estado: condicional / por determinar.
+
+## Verificaciones antes de fijar frecuencia
+1. CNAF vigente de El Salvador. 2. Art. 5 y notas del Reglamento de Radiocomunicaciones. 3. Compatibilidad con el hardware. 4. Potencia, ancho de banda y emisión. 5. Coordinación requerida.
+No fijar 433/435 MHz u otra frecuencia por costumbre.
+
+## Fuentes (verificar de nuevo antes de presentar)
+SIGET https://www.siget.gob.sv/ · UIT https://www.itu.int/en/ITU-R/space/ · IARU https://www.iaru.org/reference/satellites/
+`}
+function docBalance(){ const f=numIn("2.38",/[\d.]+/), alt=numIn("2.36",/[\d.]+/); const fspl=(f&&alt)?(32.44+20*Math.log10(alt)+20*Math.log10(f)).toFixed(1):null;
+  return `# Balance de enlace — plantilla de cálculo — BORRADOR
+Entradas (de la hoja F03; las «por confirmar» no son definitivas):
+| Parámetro | Valor |
+|---|---|
+| Frecuencia del enlace de bajada | ${fv("2.38","frecuencia")} |
+| Altitud de la órbita | ${fv("2.36","altitud")} |
+| Potencia del transmisor | ${fv("2.16","potencia")} |
+| Ganancia de antena (estación) | ${fv("2.23","ganancia")} |
+| Ganancia de antena (satélite) | [PENDIENTE: ficha de la antena y su configuración] |
+| Pérdidas de cable/conectores | [PENDIENTE] |
+| Sensibilidad / figura de ruido del receptor | [PENDIENTE] |
+
+## Fórmulas
+- Pérdida en espacio libre: FSPL(dB) = 32.44 + 20·log10(d_km) + 20·log10(f_MHz)
+- EIRP(dBW) = Ptx(dBW) + Gtx(dBi) − pérdidas
+- Margen = Prx − sensibilidad del receptor
+
+## Resultado preliminar
+${fspl?`FSPL a ${alt} km y ${f} MHz (distancia mínima, cenit): ${fspl} dB — preliminar: usa datos por confirmar; la distancia real varía con la elevación.`:"Sin frecuencia y altitud numéricas todavía: no se calcula nada."}
+`}
+function docExped(){ const st=fmStats(), S=F03SEC; const sec=(k)=>{ const s=st.bySec[k]; return s?`${s.p}/${s.n} llenos, ${s.c} confirmados`:"—" };
+  return `# Expediente técnico preliminar — índice y estado — BORRADOR
+Campos del F03: ${st.conf} confirmados · ${st.filled} llenos de ${st.total}.
+
+| # | Sección del expediente | Estado |
+|---|---|---|
+| 1 | Solicitud formal (institución, representante, petición) | F03 §1: ${sec("S1")} |
+| 2 | Memoria descriptiva (objetivo científico y funcionamiento) | Borrador del oficio con la descripción de la misión |
+| 3 | Matriz de frecuencias | Ver Arquitectura_de_Comunicaciones_y_Matriz_de_Enlaces (frecuencias pendientes) |
+| 4 | Fichas de radio (transmisor, receptor, modulación, potencia) | F03 §2: ${sec("S2")} |
+| 5 | Fichas de antenas | Datos del fabricante (ANTS1) disponibles; configuración pendiente |
+| 6 | Arquitectura de enlaces | Borrador; pendiente de definición |
+| 7 | Balance de enlace | Plantilla lista; faltan entradas |
+| 8 | Información orbital | F03 estación B: ${sec("B")} |
+| 9 | Estación terrestre | F03 estación A: ${sec("A")} |
+| 10 | Anexos regulatorios | Análisis regulatorio preliminar |
+`}
+function docAdmin(){ return `# Checklist de datos administrativos — BORRADOR\nSin esto SIGET no puede identificar al solicitante.\n\n${F03.filter(f=>f.sec==="S1").map(f=>{ const e=forms[f.id]; return `- [${e&&e.st==="conf"?"x":" "}] ${f.id} ${f.label}: ${e?e.v+(e.st==="conf"?"":" (por confirmar)"):"[PENDIENTE]"}`}).join("\n")}\n- [ ] Firma y sello de la persona autorizada\n- [ ] Constancia de representación (si aplica)\n`}
+function docDatos(){ const P=(id,l)=>forms[id]?`${forms[id].v}`:"[PENDIENTE]"; return `# Solicitud de datos al equipo — generada ${new Date().toLocaleDateString("es-SV")}
+Necesitamos estos datos CONFIRMADOS para completar el formulario SIGET F03 y el expediente. Responder en líneas «Campo: valor» (los nodos las leen solos).
+
+## Mauricio (transceptor)
+Marca del transceptor:
+Modelo del transceptor:
+Frecuencia de uplink:
+Frecuencia de downlink:
+Modulación:
+Velocidad de Tx (Mbps):
+Potencia nominal:
+Ancho de banda:
+¿UHF ya seleccionado?:
+## Integración / órbita
+Nombre del satélite:
+Operador del satélite:
+Altitud del satélite:
+Inclinación y periodo:
+Tipo de satélite (Geoestacionario / No Geoestacionario):
+Posición orbital:
+## Carga útil científica
+Tipo de radiación (ionizante / partículas / otra):
+Campo electromagnético a medir:
+Volumen de datos y modo de descarga:
+## Estación terrena
+Nombre del sitio:
+Ubicación de la estación:
+Departamento:
+Municipio:
+Latitud:
+Longitud:
+Marca de la antena:
+Modelo de la antena:
+Ganancia de la antena:
+Polarización de la antena:
+Altura de la estructura:
+Altura del emplazamiento:
+## Dirección del proyecto
+Nombre completo del solicitante:
+Representante legal:
+NIT:
+Teléfono:
+Correo:
+Dirección para notificaciones:
+Tipo de uso (Regulado Comercial / Comunitario / Privado / Oficial):
+
+Estado actual: ${fmStats().filled}/${fmStats().total} campos del F03 con valor.
+`}
+function docGS(){ const A=F03.filter(f=>f.sec==="A"); return `# Documentación de la ground station — BORRADOR
+${A.map(f=>{ const e=forms[f.id]; return `- ${f.id} ${f.label.replace("A · ","")}: ${e?e.v+(e.st==="conf"?"":" (por confirmar)"):"[PENDIENTE]"}`}).join("\n")}
+
+Notas: la estación recibe los datos del propio equipo (no recepción pública). Los datos de equipos se completan con las cotizaciones elegidas (tareas G-003 a G-006).
+`}
+function docFinal(){ return `# Checklist de revisión final del paquete (antes de vacaciones) — BORRADOR
+Objetivo: paquete congelado el ${TK("M-004")?TK("M-004").start:"2026-12-23"}; presentación el 4 de enero de 2027.
+- [ ] F03 completo y confirmado (${fmStats().conf}/${fmStats().total})
+- [ ] Oficio a SIGET revisado y firmado
+- [ ] Parámetros de RF confirmados por Mauricio
+- [ ] Ningún dato supuesto presentado como definitivo
+- [ ] Confirmado con SIGET qué formulario está vigente (F03 / GT-DAE-3)
+- [ ] Paquete JAXA revisado
+- [ ] Copia de respaldo cifrada exportada
+`}
 const DOCS=[
- {key:"oficio",name:"Borrador_Oficio_Consulta_SIGET.md",group:"Expediente",fn:docOficio,task:"T-042",cap:80},
- {key:"cotiz",name:"Borrador_Solicitud_Cotizacion_Ground_Station.md",group:"Ground station",fn:docCotizacion,task:"G-003",cap:40},
- {key:"jaxa",name:"Borrador_Indice_Paquete_JAXA.md",group:"JAXA",fn:docIndiceJaxa,task:"J-050",cap:25},
- {key:"proy",name:"Proyeccion_de_Fechas_Peor_Caso.md",group:"Gestión",fn:docProyeccion,task:"T-015",cap:90},
- {key:"f03",name:"Hoja_de_llenado_F03.md",group:"Expediente",fn:docF03,task:null,cap:0}
+ {key:"oficio",name:"Borrador_Oficio_Consulta_SIGET.md",group:"Expediente",fn:docOficio,tasks:[["T-042",80]]},
+ {key:"cotiz",name:"Borrador_Solicitud_Cotizacion_Ground_Station.md",group:"Ground station",fn:docCotizacion,tasks:[["G-003",40],["G-002",50]]},
+ {key:"jaxa",name:"Borrador_Indice_Paquete_JAXA.md",group:"JAXA",fn:docIndiceJaxa,tasks:[["J-050",25]]},
+ {key:"proy",name:"Proyeccion_de_Fechas_Peor_Caso.md",group:"Gestión",fn:docProyeccion,tasks:[["T-015",90]]},
+ {key:"f03",name:"Hoja_de_llenado_F03.md",group:"Expediente",fn:docF03,tasks:[]},
+ {key:"arq",name:"Arquitectura_de_Comunicaciones_y_Matriz_de_Enlaces.md",group:"Arquitectura",fn:docArq,tasks:[["T-020",40],["T-021",40]]},
+ {key:"reg",name:"Analisis_Regulatorio_Preliminar.md",group:"Análisis regulatorio",fn:docReg,tasks:[["T-030",40],["T-031",20],["T-032",50]]},
+ {key:"bal",name:"Balance_de_Enlace_Plantilla.md",group:"Arquitectura",fn:docBalance,tasks:[["T-033",20]]},
+ {key:"exp",name:"Expediente_Tecnico_Preliminar_Indice_y_Estado.md",group:"Expediente",fn:docExped,tasks:[["T-040",30]]},
+ {key:"adm",name:"Checklist_Datos_Administrativos.md",group:"Expediente",fn:docAdmin,tasks:[["T-041",10]]},
+ {key:"dat",name:"Solicitud_de_Datos_al_Equipo.md",group:"Recopilación",fn:docDatos,tasks:[["T-010",20],["T-011",15],["T-012",20],["T-013",15],["T-014",15],["T-022",15]]},
+ {key:"gs",name:"Documentacion_Ground_Station.md",group:"Ground station",fn:docGS,tasks:[["G-001",30]]},
+ {key:"fin",name:"Checklist_Revision_Final_Paquete.md",group:"Expediente",fn:docFinal,tasks:[["T-044",15]]}
 ];
 const gblob=id=>new Blob([ftext[id]||""],{type:"text/markdown;charset=utf-8"});
 async function stepDoc(){
   work("doc","Creando y actualizando documentos…"); let n=0;
   // 1) clasificar solos los archivos que aún no tienen sección
-  for(const f of Object.values(files)){ if(f.group&&f.auto!==undefined)continue; const g=classifyDoc(f.name,ftext[f.id]); if(g&&g!==f.group){ f.group=g; f.auto=true; sync.put("files",f.id,f); n++ } else if(f.auto===undefined){ f.auto=false } }
+  for(const f of Object.values(files)){ if(f.group&&f.auto!==undefined)continue; const g=classifyDoc(f.name,ftext[f.id]); if(g&&g!==f.group){ f.group=g; f.auto=true; sync.put("files",f.id,f); n++ } else if(!f.group){ const G=[...new Set(Object.values(tasks).map(t=>t.group))]; f.group=G.find(x=>x.includes("Recopilación"))||G[0]||""; f.auto=true; sync.put("files",f.id,f); n++ } else if(f.auto===undefined){ f.auto=false } }
   // 2) generar/actualizar documentos (solo si cambió su contenido)
   for(const d of DOCS){ const G=[...new Set(Object.values(tasks).map(t=>t.group))]; const group=G.find(x=>x.includes(d.group))||d.group, id="F-gen-"+d.key, text=d.fn(), sig=hash32(text), cur=files[id];
     if(cur&&cur.sig===sig)continue;
     const rec={id,name:d.name,size:text.length,group,added:cur?cur.added:Date.now(),upd:Date.now(),by:"nodo Documentalista",summary:summarize(text.replace(/[#|*`-]/g," ")),facts:extractFacts(text),gen:true,sig,auto:true,cloud:true};
     files[id]=rec; ftext[id]=text.slice(0,40000); n++; sync.put("files",id,rec); sync.put("ftext",id,ftext[id]); learnAdd("doc",(cur?"actualizó ":"creó ")+d.name) }
+  // 3) versión mejorada de cada documento SUBIDO (ficha estructurada; se rehace cuando cambia el contenido o el estado del F03)
+  for(const f of Object.values(files).filter(x=>!x.gen&&ftext[x.id])){ const id="F-v-"+f.id, text=docMejorado(f), sig=hash32(text), cur=files[id]; if(cur&&cur.sig===sig)continue;
+    const rec={id,name:f.name.replace(/\.[^.]+$/,"")+" — versión mejorada.md",size:text.length,group:f.group,added:cur?cur.added:Date.now(),upd:Date.now(),by:"nodo Documentalista",summary:summarize(text.replace(/[#|*`-]/g," ")),facts:f.facts||{},gen:true,sig,auto:true,cloud:true,ver:(cur?(cur.ver||2)+1:2),src:f.id};
+    files[id]=rec; ftext[id]=text.slice(0,40000); n++; sync.put("files",id,rec); sync.put("ftext",id,ftext[id]); learnAdd("doc",`${cur?"mejoró":"creó"} la versión v${rec.ver} de «${f.name}»`) }
   if(n){ lsSet("ftext",ftext); saveAll(); if(typeof renderFiles==="function")renderFiles() }
   rest("doc",`${DOCS.length} documento(s) vigentes · ${n} cambio(s)`,n);
 }
+function docMejorado(f){ const t=ftext[f.id]||"", fa=f.facts||extractFacts(t), rel=Object.values(tasks).filter(x=>x.group===f.group&&!isMs(x)&&prog(x)<100).slice(0,6);
+  const det=[]; for(const raw of t.split(/\r?\n/)){ const m=raw.replace(/^[\s\-•*·\d.)]+/,"").trim().match(/^([^:=|]{3,70})[:=]\s*(.{1,160})$/); if(!m)continue; const k=m[1].toLowerCase().trim(); for(const q of F03){ if(q.kw.some(w=>k===w||k.startsWith(w+" ")||k.endsWith(" "+w))){ det.push(`${q.id} ${q.label}: ${m[2].trim()}`); break } } }
+  const L=(a)=>a&&a.length?a.join(", "):"—";
+  return `# ${f.name} — versión mejorada (v${(files["F-v-"+f.id]&&files["F-v-"+f.id].ver)||2})
+Sección: ${f.group||"sin clasificar"} · origen: archivo subido por ${f.by||"?"} · generado por el nodo Documentalista (reorganización automática; no sustituye al original)
+
+## Resumen
+${f.summary||clip(t,500)||"(sin texto extraíble)"}
+
+## Datos extraídos
+- Frecuencias: ${L(fa.freq)}
+- Potencias: ${L(fa.power)}
+- Órbita: ${L(fa.orbit)}
+- Fechas: ${L(fa.dates)}
+- Modelos / referencias: ${L(fa.models)}
+- Organismos citados: ${L(fa.orgs)}
+
+## Campos del formulario F03 detectados en este documento
+${det.length?det.map(x=>"- "+x).join("\n"):"- (ninguno: si el documento trae datos, escríbelos como «Campo: valor»)"}
+
+## Tareas de la sección que este documento puede alimentar
+${rel.length?rel.map(x=>`- ${x.id} ${x.name} (${prog(x)} %)`).join("\n"):"- (todas completas)"}
+
+## Brechas
+${fmStats().missing?`- Faltan ${fmStats().missing} campos del F03; revisar la «Solicitud de datos al equipo».`:"- F03 sin campos vacíos."}
+`}
 const FIELDS_A_SITE=["2.9","2.10","2.11","2.12","2.14","2.15","2.29","2.30","2.31","2.32"];
 async function stepPlan(){
   work("plan","Contrastando el cronograma con la evidencia…"); let ch=0;
   const bump=(id,pct,why)=>{ const t=tasks[id]; if(!t)return; pct=Math.min(100,Math.round(pct)); if(pct>(+t.progress||0)){ t.progress=pct; t.upd=Date.now(); t.by="nodo Planificador"; t.v=2; sync.put("tasks",id,t); sync.log(`nodo Planificador: ${id} → ${pct} % (${why})`); learnAdd("plan",`${id} → ${pct} % por ${why}`); ch++ } };
-  for(const d of DOCS){ if(d.task&&files["F-gen-"+d.key])bump(d.task,d.cap,"borrador generado: "+d.name) }
+  for(const d of DOCS){ if(files["F-gen-"+d.key])d.tasks.forEach(([id,cap])=>bump(id,cap,"borrador generado: "+d.name)) }
   const st=fmStats(); bump("T-040",st.filled/Math.max(1,st.total)*100,"campos del F03 llenos");
   bump("G-001",FIELDS_A_SITE.filter(i=>forms[i]).length/FIELDS_A_SITE.length*100,"datos del sitio de la estación en el F03");
   // las tareas hijas de un grupo ya terminado no se tocan; si todos los requisitos de una tarea están al 100 % y ella quedó atrás, se avisa

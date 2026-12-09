@@ -67,7 +67,7 @@ function fmStats(){ const R=F03.filter(f=>f.req&&!f.human), c=R.filter(f=>forms[
   return {total:R.length,conf:c,filled:p,missing:R.length-p,bySec} }
 /* el Redactor lee líneas «Campo: valor» de los archivos subidos */
 function fmScan(){ let found=0;
-  for(const fl of Object.values(files)){ const text=ftext[fl.id]; if(!text)continue;
+  for(const fl of Object.values(files)){ if(fl.gen)continue; const text=ftext[fl.id]; if(!text)continue;
     for(const raw of text.split(/\r?\n/)){ const line=raw.replace(/^[\s\-•*·\d.)]+/,"").trim(); const m=line.match(/^([^:=|]{3,70})[:=]\s*(.{1,200})$/); if(!m)continue;
       const k=m[1].toLowerCase().trim(), val=m[2].trim(); if(!val||/^(pendiente|por definir|n\/d|tbd|\?+|—|-)$/i.test(val))continue;
       // la clave más específica (más larga) gana
