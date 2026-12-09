@@ -499,6 +499,8 @@ $("#ndlg form").addEventListener("submit",ev=>{
 
 /* ============ ARRANQUE ============ */
 window.addEventListener("DOMContentLoaded",()=>{
+  /* enlace privado de equipo: ?db=https://xxx.firebaseio.com guarda la base en este navegador (la URL no queda publicada en el repo) */
+  try{ const u=new URLSearchParams(location.search).get("db"); if(u&&/^https:\/\/[a-z0-9-]+(-default-rtdb)?\.(firebaseio\.com|[a-z0-9-]+\.firebasedatabase\.app)\/?$/i.test(u)){ localStorage.setItem("gantt.db",u.replace(/\/+$/,"")); history.replaceState(null,"",location.pathname) } }catch{}
   try{
     const q=new URLSearchParams(location.search).get("db");if(q&&/^https:\/\/[\w.-]+/.test(q)){localStorage.setItem("gantt.db",q);history.replaceState(null,"",location.pathname)}
     $("#title").textContent=CFG.projectTitle;document.title=CFG.projectTitle+" · Gantt";
