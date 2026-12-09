@@ -7,6 +7,11 @@ arquitectura de enlaces, análisis regulatorio (SIGET / UIT / IARU) y expediente
 - Tareas, hitos, hitos "por confirmar", avance, responsable y notas por tarea.
 - Historial de cambios ("Actividad"), export/import JSON y exportar a PDF (imprimir).
 - Funciona sin servidor en modo local (localStorage) y con **edición en vivo** al conectar Firebase.
+- **Dependencias y motor de coherencia:** cada tarea puede depender de otras. Si una se atrasa o se mueve, las dependientes se reprograman en cadena (casilla «Reprogramar en cadena»), los hitos heredan el avance de sus tareas y la pestaña Alertas avisa de incoherencias (termina antes que su base, avanza sin base, ciclos, atrasos, tareas listas para iniciar).
+- **Red de fases:** vista animada de las fases y sus dependencias.
+- **Archivos por sección:** carga PDF, DOCX, XLSX, CSV, TXT, MD, JSON. Se extrae texto en tu navegador, se genera un resumen y se detectan frecuencias, potencias, fechas, órbitas y modelos. Con una clave de API de Anthropic propia (⚙, se guarda solo en tu navegador) se habilita «Analizar con IA» y «Sintetizar sección».
+
+> Nota: el motor de coherencia y el análisis base son reglas y estadística local, no un modelo de IA. La IA real solo se usa si cada persona agrega su propia clave. Con sincronización, solo se comparte el resumen y los datos extraídos, nunca el archivo.
 
 ## Confidencialidad
 
