@@ -1,15 +1,19 @@
-name: Deploy Pages
+name: Nodos compartidos + Deploy Pages
+# Los nodos investigan cada 6 h y guardan el resultado en data/knowledge.json:
+# así TODO el equipo ve el mismo conocimiento sin abrir la página ni configurar nada.
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -18,6 +22,19 @@ jobs:
       url: ${{ steps.d.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Nodo Investigador (conocimiento compartido)
+        continue-on-error: true
+        run: node scripts/research.mjs
+      - name: Guardar conocimiento en el repositorio
+        continue-on-error: true
+        run: |
+          git config user.name "nodos-rf[bot]"
+          git config user.email "nodos-rf@users.noreply.github.com"
+          git add data/knowledge.json
+          git diff --cached --quiet || (git commit -m "nodos: actualiza conocimiento compartido" && git push)
       - uses: actions/configure-pages@v5
         with:
           enablement: true

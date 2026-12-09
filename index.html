@@ -149,6 +149,32 @@ dialog .act{display:flex;gap:8px;margin-top:16px}
 .quick{display:flex;gap:5px;margin-top:5px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:#101a36;border:1px solid var(--cy);border-radius:12px;padding:10px 16px;opacity:0;transition:.3s;z-index:50;pointer-events:none;box-shadow:0 0 24px rgba(34,211,238,.3);max-width:90vw}
 #toast.on{opacity:1;transform:translateX(-50%)}
+.gridlayer{position:absolute;top:44px;pointer-events:none;z-index:1}
+.gridlayer i{position:absolute;top:0;bottom:0;border-left:1px solid rgba(120,150,210,.08)}
+.row.g .gb{z-index:2}
+#who{width:175px}#who.need{border-color:var(--am);box-shadow:0 0 0 2px rgba(251,191,36,.28)}
+.tabs{overflow-x:auto;scrollbar-width:thin}.tabs button{flex:1 0 auto;padding:11px 11px;font-size:12.5px;white-space:nowrap}
+input[type=range]{padding:0;background:transparent;border:0;accent-color:#22d3ee;vertical-align:middle}
+.nstat{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.nrow{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:11px;margin-bottom:6px;font-size:12.5px}
+.nrow .ic{font-size:18px;flex:none}.nrow b{display:block}.nrow small{color:var(--mute)}
+.nrow.work{border-color:var(--cy);box-shadow:0 0 14px rgba(34,211,238,.18)}.nrow.err{border-color:var(--rd)}
+.nrow .dotw{width:8px;height:8px;border-radius:50%;background:var(--sl);flex:none;margin-top:6px}
+.nrow.work .dotw{background:var(--cy);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.fund{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:rgba(255,255,255,.025);font-size:12.5px}
+.fund .top{display:flex;gap:8px;align-items:center}.fund .top b{flex:1;font-size:13px}.fund p{margin:5px 0;color:#cfd8ef}
+.bar2{height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:6px 0}.bar2 i{display:block;height:100%;background:linear-gradient(90deg,var(--vi),var(--cy))}
+.tag{font-size:10.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute);flex:none;white-space:nowrap}
+.tag.ok{color:var(--gr);border-color:var(--gr)}.tag.wa{color:var(--am);border-color:var(--am)}.tag.er{color:var(--rd);border-color:var(--rd)}.tag.in{color:var(--cy);border-color:var(--cy)}
+details.kb{border:1px solid var(--line);border-radius:11px;padding:8px 10px;margin-bottom:6px;font-size:12.5px}
+details.kb summary{cursor:pointer}details.kb p{margin:6px 0;color:#cfd8ef}details.kb a{color:var(--cy)}
+.testrow{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12.5px}.testrow i{font-style:normal;flex:none;width:22px}
+#safe{position:fixed;top:0;left:0;right:0;z-index:100;background:#3b0d18;border-bottom:2px solid var(--rd);padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pw{font:600 19px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.5px;padding:12px;border-radius:11px;background:rgba(34,211,238,.1);border:1px dashed var(--cy);word-break:break-all;user-select:all;text-align:center}
+.warnbox{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.4);border-radius:11px;padding:9px 11px;font-size:12.5px;margin:10px 0}
+dialog .ck{display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0;color:var(--ink)}dialog .ck input{width:auto}
+dialog .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 @media print{.hero .right,.toolbar,.side{display:none}#wrap{height:auto;overflow:visible}body{background:#fff;color:#000}}
 </style>
 </head>
@@ -156,28 +182,30 @@ dialog .act{display:flex;gap:8px;margin-top:16px}
 <header class="hero">
   <div class="brand"><div class="logo">🛰</div><div><h1 id="title">Gantt</h1><div class="sub" id="sub"></div></div></div>
   <div class="kpis" id="kpis"></div>
-  <div class="right"><span class="pill" id="sync">● local</span><input id="who" placeholder="Tu nombre" title="Aparece en el historial"><button id="cfg" title="Sincronización e IA">⚙</button></div>
+  <div class="right"><span class="pill" id="sync">● local</span><input id="who" placeholder="Tu nombre (obligatorio para editar)" title="Se registra junto a cada cambio" maxlength="40" autocomplete="name"><button id="cfg" title="Sincronización e IA">⚙</button></div>
 </header>
 
 <div class="toolbar">
   <div class="seg"><button data-z="day">Días</button><button data-z="week" class="on">Semanas</button><button data-z="month">Meses</button><button data-z="quarter">Trimestres</button></div>
-  <button id="today">⌖ Hoy</button>
+  <button id="today">⌖ Hoy</button><input type="range" id="zoomR" min="0" max="100" value="50" title="Zoom (también Ctrl + rueda del ratón)" style="width:110px"><button id="fit" title="Ajustar todo el proyecto a la pantalla">⤢ Ajustar</button>
   <input id="q" placeholder="Buscar tarea, fase o persona…">
   <select id="flt"><option value="all">Todo</option><option value="late">Atrasadas / en riesgo</option><option value="active">En curso</option><option value="todo">Pendientes</option><option value="done">Completadas</option><option value="mine">Mías</option></select>
   <select id="sort"><option value="start">Orden: inicio</option><option value="id">Orden: ID</option><option value="name">Orden: nombre</option></select>
   <label class="tog" title="Si una tarea termina antes que su predecesora (o ésta se atrasa), se reprograma sola"><input type="checkbox" id="auto" checked> Reprogramar en cadena</label>
   <span class="sp"></span>
   <button id="addMs">◆ Hito</button><button id="addTask" class="primary">+ Tarea</button>
-  <button id="exp" title="Descargar JSON">⬇ JSON</button><button id="imp">⬆ JSON</button><button id="pdf">⬇ PDF</button>
+  <button id="agenda" title="Exportar el cronograma como agenda simple para compartir">📅 Agenda</button><button id="exp" title="Respaldo cifrado: ZIP con contraseña nueva en cada exportación">🔐 Exportar</button><button id="imp" title="Importar un respaldo .zip cifrado">🔓 Importar</button>
 </div>
 
 <main class="layout">
   <section id="wrap"></section>
   <aside class="side">
-    <div class="tabs"><button data-p="net" class="on">🕸 Red</button><button data-p="al">⚠ Alertas <span id="alN"></span></button><button data-p="fi">📎 Archivos</button><button data-p="lg">🕘 Actividad</button></div>
+    <div class="tabs"><button data-p="net" class="on">🕸 Red</button><button data-p="al">⚠ Alertas <span id="alN"></span></button><button data-p="fi">📎 Archivos</button><button data-p="nd">🧠 Nodos</button><button data-p="sa">🛡 Salud <span id="saN"></span></button><button data-p="lg">🕘 Actividad</button></div>
     <div class="pane on" id="p-net"></div>
     <div class="pane" id="p-al"></div>
     <div class="pane" id="p-fi"></div>
+    <div class="pane" id="p-nd"></div>
+    <div class="pane" id="p-sa"></div>
     <div class="pane" id="p-lg"></div>
   </aside>
 </main>
@@ -204,403 +232,21 @@ dialog .act{display:flex;gap:8px;margin-top:16px}
   <p class="note">Sin clave, los archivos se analizan en tu navegador (resumen y datos extraídos). Con clave, el botón «Analizar con IA» envía el texto del archivo a Anthropic con tu clave. No subas documentos confidenciales del proveedor a un sitio público sin permiso.</p>
   <div class="act"><button type="button" id="c_clear">Borrar ajustes</button><span class="sp"></span><button type="button" id="c_cancel">Cancelar</button><button type="submit" class="primary">Guardar</button></div>
 </form></dialog>
-<input type="file" id="file" accept="application/json" hidden>
+<dialog id="ndlg"><form method="dialog"><h3 style="margin:0 0 4px">¿Quién eres?</h3>
+  <p class="note" style="margin:0 0 6px">Para hacer cambios debes escribir tu nombre. Queda registrado en el historial junto a cada cambio. Ver el cronograma no lo requiere.</p>
+  <label>Tu nombre y apellido</label><input id="n_in" autocomplete="name" maxlength="40" placeholder="Ej.: Rodrigo Vanegas">
+  <div class="note" id="n_err" style="color:var(--rd);min-height:16px"></div>
+  <div class="act"><span class="sp"></span><button type="button" id="n_cancel">Cancelar</button><button type="submit" class="primary">Continuar</button></div></form></dialog>
+<dialog id="xdlg" style="width:min(640px,95vw)"><div id="x_body"></div></dialog>
+<input type="file" id="file" accept=".zip,.json,application/zip,application/json" hidden>
 <input type="file" id="ffile" multiple hidden>
 
 <script src="config.js"></script>
-<script>
-"use strict";
-const CFG = Object.assign({firebaseDbUrl:"",room:"satelite-rf",projectTitle:"Gantt"}, window.GANTT_CONFIG||{});
-const DAY=864e5, ROW=40, LEFT=370;
-const d2n=s=>Math.round(Date.parse(s+"T00:00:00Z")/DAY), n2d=n=>new Date(n*DAY).toISOString().slice(0,10);
-const _n=new Date(), TODAY=d2n(`${_n.getFullYear()}-${String(_n.getMonth()+1).padStart(2,"0")}-${String(_n.getDate()).padStart(2,"0")}`);
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const slug=g=>String(g).replace(/[^A-Za-z0-9]+/g,"_").slice(0,60)||"x";
-function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),2600)}
+<script src="vendor/zip.min.js"></script>
+<script src="js/app.js"></script>
+<script src="js/health.js"></script>
+<script src="js/export.js"></script>
+<script src="js/nodes.js"></script>
 
-/* ============ DATOS INICIALES (genéricos; sin datos confidenciales) ============ */
-const G0="0 · Base documental",G1="1 · Recopilación técnica",G2="2 · Arquitectura de enlaces",G3="3 · Análisis regulatorio",G4="4 · Expediente y SIGET",G5="5 · UIT (estimado 2027)";
-const T=(id,name,group,start,end,progress,owner,notes,deps=[],type="task",status="auto")=>({id,name,group,start,end,progress,status,owner,notes,type,deps});
-const SEED=[
- T("T-001","Guía RF y estudio regulatorio (SIGET / UIT / IARU)",G0,"2026-10-12","2026-10-21",100,"Área RF","Roles de SIGET, UIT e IARU. Fechas aproximadas según los archivos generados."),
- T("T-002","Resumen de requisitos + plantilla maestra de expediente",G0,"2026-10-22","2026-10-28",100,"Área RF","Matriz de enlaces, fichas por enlace, lista de brechas y borrador de consulta a SIGET.",["T-001"]),
- T("T-003","Borrador de análisis de inscripción UIT (API vs CR)",G0,"2026-10-05","2026-10-20",100,"Área RF","Los plazos internos son estimaciones; los plazos UIT están marcados aparte."),
- T("T-010","Pedir a Mauricio modelo exacto del transceptor y si UHF ya fue seleccionado",G1,"2026-12-08","2026-12-09",10,"Área RF → Mauricio","Hoy solo se sabe que se mencionó UHF. UHF es una banda amplia, no una frecuencia. Pendiente: modelo, frecuencias exactas, modulación, potencia.",["T-002"]),
- T("T-011","Frecuencias exactas soportadas y parámetros Tx/Rx (uplink, downlink, TT&C)",G1,"2026-12-08","2026-12-10",0,"Área RF","No fijar una frecuencia por costumbre: primero servicio, CNAF y Art. 5 del RR.",["T-010"]),
- T("T-012","Confirmar integración antena–transceptor y configuración de antena",G1,"2026-12-08","2026-12-10",0,"Área RF","El rango declarado de la antena NO es autorización de frecuencia. Respetar confidencialidad del documento del fabricante.",["T-010"]),
- T("T-013","Datos orbitales preliminares (altitud, inclinación, periodo)",G1,"2026-12-08","2026-12-12",0,"Integración / órbita",""),
- T("T-014","Definir carga útil: radiación, campo EM, sensores (activo/pasivo)",G1,"2026-12-08","2026-12-14",0,"Carga útil científica","Hoy: radiación 'ambas o por definir', campo EM por definir. Afecta la clasificación del servicio (SRS vs EESS)."),
- T("M-001","Entregar planificación del área de frecuencias al equipo (pedido de Torruella)",G1,"2026-12-10","2026-12-10",0,"Área RF","Pedida para miércoles/jueves de esta semana.",["T-010","T-011"],"ms"),
- T("M-002","Hito de agenda: selección de frecuencia UHF (si aún no está seleccionada)",G1,"2026-12-14","2026-12-14",0,"Área RF + Mauricio","Indicación de Celeste: marcarlo como hito si no se ha seleccionado. Fecha tentativa.",["T-011"],"mt"),
- T("T-020","Diagrama de bloques de comunicaciones: telecomando, telemetría, datos científicos",G2,"2026-12-11","2026-12-14",0,"Área RF + software","Definir si TC/TM/datos comparten radio y banda o usan enlaces separados.",["T-011","T-012"]),
- T("T-021","Matriz maestra de enlaces L-01 … L-04",G2,"2026-12-11","2026-12-14",0,"Área RF","Plantilla lista; falta llenarla con datos confirmados.",["T-020"]),
- T("T-022","Estación terrena: ubicación, coordenadas, radio, antena, ganancia",G2,"2026-12-11","2026-12-14",0,"Estación terrena","",["T-012"]),
- T("T-030","Clasificar servicio radioeléctrico por enlace (SRS / EESS / operaciones espaciales)",G3,"2026-12-15","2026-12-17",0,"Área RF","El sensor mide; el transmisor envía. Se analiza por enlace.",["T-021","T-014"]),
- T("T-031","Contrastar bandas candidatas con CNAF y Art. 5 del RR de la UIT",G3,"2026-12-15","2026-12-17",0,"Área RF","",["T-030"]),
- T("T-032","Determinar si aplica coordinación IARU (solo servicio de aficionados)",G3,"2026-12-15","2026-12-17",0,"Área RF","No se asume por defecto. La IARU no es una licencia nacional.",["T-030"]),
- T("T-033","Balance de enlace, EIRP y espectro (preliminar)",G3,"2026-12-15","2026-12-18",0,"Área RF","",["T-021","T-011"]),
- T("T-040","Expediente técnico preliminar (plantilla maestra)",G4,"2026-12-14","2026-12-18",15,"Área RF","Estructura lista; faltan datos técnicos.",["T-021"]),
- T("T-041","Datos administrativos: entidad, representante, notificaciones, firma",G4,"2026-12-09","2026-12-18",0,"Dirección del proyecto","Sin esto SIGET no puede identificar al solicitante."),
- T("T-042","Oficio de consulta a SIGET: procedimiento aplicable (F03 vs GT-DAE-3)",G4,"2026-12-15","2026-12-18",60,"Coordinación","Borrador redactado. Preguntas clave: trámite para satélite propio y estación terrena, formulario vigente, documentos, API vs coordinación, CNAF vigente.",["T-041"]),
- T("T-043","Envío inicial de consulta y documentación disponible a SIGET",G4,"2026-12-21","2026-12-21",0,"Coordinación","Objetivo interno de envío.",["T-042","T-040"]),
- T("T-044","Correcciones y complementación de anexos",G4,"2026-12-22","2026-12-29",0,"Área RF","Responder observaciones; no presentar datos supuestos como definitivos.",["T-043"]),
- T("M-003","Envío inicial a SIGET",G4,"2026-12-21","2026-12-21",0,"Coordinación","",["T-043"],"ms"),
- T("M-004","Fecha límite interna: solicitud completa (si parámetros y requisitos están confirmados)",G4,"2026-12-30","2026-12-30",0,"Coordinación","Hito interno. SIGET no está obligado a responder ni autorizar antes de esa fecha.",["T-044"],"ms"),
- T("T-050","Respuesta de SIGET y confirmación del procedimiento",G5,"2027-01-04","2027-02-26",0,"SIGET","Estimación de planificación; no es un plazo oficial.",["M-003"],"task","plan"),
- T("T-051","Decidir API vs CR (Art. 5, Art. 9, Apéndice 4)",G5,"2027-01-11","2027-02-26",0,"SIGET + Área RF","Depende de banda, servicio y notas del RR.",["T-050"],"task","plan"),
- T("T-052","Preparar filing electrónico UIT (SpaceCap / GIMS) si SIGET lo confirma",G5,"2027-03-01","2027-04-30",0,"SIGET + Área RF","Estimación de planificación; confirmar formatos vigentes.",["T-051"],"task","plan"),
-].map((t,i)=>({...t,order:i}));
-const SEED_DEPS=Object.fromEntries(SEED.map(t=>[t.id,t.deps]));
-
-/* ============ ESTADO ============ */
-let tasks={}, files={}, syn={}, ftext={}, localLog=[], collapsed={}, zoom="week", dragging=false, pendingRemote=false, lastAuto=null;
-const LS=k=>"gantt2."+CFG.room+"."+k;
-const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(LS(k))||"null")??d}catch{return d}};
-const lsSet=(k,v)=>{try{localStorage.setItem(LS(k),JSON.stringify(v))}catch(e){console.warn("localStorage",e)}};
-const who=()=>$("#who").value.trim()||"Anónimo";
-const deps=t=>Array.isArray(t.deps)?t.deps:(t.deps?Object.values(t.deps):[]);
-const isMs=t=>t.type==="ms"||t.type==="mt";
-const saveAll=()=>{lsSet("tasks",tasks);lsSet("files",files);lsSet("syn",syn)};
-
-function migrate(){ let ch=[]; Object.values(tasks).forEach(t=>{ if(t.deps===undefined && SEED_DEPS[t.id]){ t.deps=SEED_DEPS[t.id]; ch.push(t) } }); return ch }
-function load(){
-  tasks=lsGet("tasks",null);
-  if(!tasks){ // intenta recuperar datos de la versión anterior (v1)
-    try{ const old=JSON.parse(localStorage.getItem("gantt."+CFG.room+".tasks")||"null"); if(old) tasks=old }catch{}
-  }
-  if(!tasks){ tasks={}; SEED.forEach(t=>tasks[t.id]=t) }
-  migrate(); files=lsGet("files",{}); syn=lsGet("syn",{}); ftext=lsGet("ftext",{}); localLog=lsGet("log",[]); collapsed=lsGet("collapsed",{});
-  $("#who").value=localStorage.getItem("gantt.who")||""; $("#auto").checked=localStorage.getItem("gantt.auto")!=="0";
-  saveAll();
-}
-
-/* ============ SINCRONIZACIÓN (Firebase RTDB: REST + SSE) ============ */
-const sync={base:null,es:null,
- url(){return(localStorage.getItem("gantt.db")||CFG.firebaseDbUrl||"").replace(/\/+$/,"")},
- st(txt,c){const e=$("#sync");e.textContent=txt;e.className="pill "+(c||"")},
- async start(){
-  const u=this.url(); if(!u){this.st("● modo local");return}
-  this.base=`${u}/${encodeURIComponent(CFG.room)}`;
-  try{ await this.pull(true);
-   if(this.es)this.es.close(); this.es=new EventSource(`${this.base}.json`);
-   const h=()=>{clearTimeout(this._t);this._t=setTimeout(()=>this.pull().catch(()=>{}),200)};
-   this.es.addEventListener("put",h);this.es.addEventListener("patch",h);
-   this.es.onerror=()=>this.st("● reconectando…","err");this.es.onopen=()=>this.st("● en vivo","live"); this.st("● en vivo","live");
-  }catch(e){this.st("● sin conexión (local)","err");console.warn(e)}},
- async pull(first){
-  if(!this.base)return; if(dragging){pendingRemote=true;return}
-  const r=await fetch(`${this.base}.json`); if(!r.ok)throw new Error("HTTP "+r.status); const d=await r.json();
-  if(!d||!d.tasks){ if(first){ await Promise.all(Object.values(tasks).map(t=>this.put("tasks",t.id,t))); await Promise.all(Object.values(files).map(f=>this.put("files",f.id,f))); } return }
-  tasks=d.tasks; files=d.files||{}; syn=d.syn||{};
-  if(d.log) localLog=Object.values(d.log).sort((a,b)=>a.t-b.t).slice(-60);
-  const m=migrate(); m.forEach(t=>this.put("tasks",t.id,t));
-  saveAll(); lsSet("log",localLog); refresh(true);
- },
- async put(kind,id,obj){ if(!this.base)return; await fetch(`${this.base}/${kind}/${encodeURIComponent(id)}.json`,{method:"PUT",body:JSON.stringify(obj)}).catch(()=>this.st("● error al guardar","err")) },
- async del(kind,id){ if(!this.base)return; await fetch(`${this.base}/${kind}/${encodeURIComponent(id)}.json`,{method:"DELETE"}).catch(()=>{}) },
- log(msg){ const e={t:Date.now(),by:who(),msg}; localLog.push(e); localLog=localLog.slice(-60); lsSet("log",localLog); renderLog(); if(this.base)fetch(`${this.base}/log.json`,{method:"POST",body:JSON.stringify(e)}).catch(()=>{}) }
-};
-
-/* ============ MOTOR DE COHERENCIA ============ */
-function prog(t,seen=new Set()){
-  if(isMs(t)){ const D=deps(t).map(i=>tasks[i]).filter(Boolean); if(D.length && !seen.has(t.id)){ seen.add(t.id); return Math.round(D.reduce((s,x)=>s+prog(x,seen),0)/D.length) } }
-  return Math.max(0,Math.min(100,+t.progress||0));
-}
-function endEff(t){ const e=d2n(t.end),s=d2n(t.start),p=prog(t); if(!isMs(t)&&p<100&&e<TODAY) return TODAY+Math.max(1,Math.round((e-s+1)*(1-p/100))); if(isMs(t)&&p<100&&e<TODAY) return TODAY+1; return e }
-function eff(t){ if(t.status&&t.status!=="auto")return t.status; const p=prog(t); if(p>=100)return"done"; if(d2n(t.end)<TODAY)return"risk"; if(p>0||(d2n(t.start)<=TODAY&&TODAY<=d2n(t.end)))return"active"; return"todo" }
-function findCycle(){ const st={}; let cyc=null; const path=[];
-  const dfs=id=>{ if(cyc)return; st[id]=1; path.push(id); for(const d of deps(tasks[id]||{})){ if(!tasks[d])continue; if(st[d]===1){cyc=path.slice(path.indexOf(d)).concat(d);return} if(!st[d])dfs(d) } path.pop(); st[id]=2 };
-  Object.keys(tasks).forEach(id=>{ if(!st[id])dfs(id) }); return cyc }
-
-function autoSchedule(){ // reprograma en cadena (solo hacia adelante)
-  if(!$("#auto").checked||findCycle())return[];
-  const changed={};
-  for(let pass=0;pass<30;pass++){ let moved=false;
-    for(const t of Object.values(tasks)){
-      const D=deps(t).map(i=>tasks[i]).filter(Boolean); if(!D.length)continue;
-      const need=Math.max(...D.map(endEff)); const e=d2n(t.end);
-      if(e<need){ const dl=need-e; t.start=n2d(d2n(t.start)+dl); t.end=n2d(e+dl); t.upd=Date.now(); t.by="motor"; changed[t.id]=t; moved=true }
-    } if(!moved)break }
-  return Object.values(changed);
-}
-function analyze(){
-  const al=[], A=(sev,id,msg)=>al.push({sev,id,msg,g:tasks[id]?.group});
-  const cyc=findCycle(); if(cyc)A("err",cyc[0],"Ciclo de dependencias: "+cyc.join(" → "));
-  const T_=Object.values(tasks);
-  T_.forEach(t=>{ const p=prog(t),e=d2n(t.end),s=d2n(t.start),D=deps(t);
-    if(p<100&&e<TODAY) A("err",t.id,`${t.id} ${isMs(t)?"(hito) venció":"está atrasada"} el ${t.end} (${p}%)`);
-    if(!isMs(t)&&!t.owner&&p<100&&s<=TODAY+7) A("warn",t.id,`${t.id} empieza pronto y no tiene responsable`);
-    let ready=D.length>0&&p===0&&s<=TODAY+3;
-    D.forEach(d=>{ const pr=tasks[d]; if(!pr){A("warn",t.id,`${t.id} depende de ${d}, que ya no existe`);return}
-      const pe=endEff(pr), lateP=pe!==d2n(pr.end);
-      if(e<pe) A(lateP?"err":"warn",t.id,`${t.id} termina antes que su predecesora ${d}${lateP?" (que va con retraso)":""}`);
-      if(prog(pr)<100) ready=false;
-      if(p>prog(pr)+25&&prog(pr)<100) A("warn",t.id,`${t.id} avanza (${p}%) más que su base ${d} (${prog(pr)}%)`);
-    });
-    if(ready&&!isMs(t)) A("go",t.id,`${t.id} ya puede iniciar: sus predecesoras están completas`);
-  });
-  // sugerencias a partir de archivos
-  const byG={}; Object.values(files).forEach(f=>(byG[f.group]||=[]).push(f));
-  const rules=[["freq",/frecuenc|banda|uplink|downlink|tt&c/i,"frecuencias"],["power",/potencia|eirp|balance/i,"potencias"],["orbit",/orbit|órbit/i,"datos orbitales"],["models",/transceptor|modelo|antena/i,"modelos / equipos"]];
-  Object.entries(byG).forEach(([g,F])=>{ const facts=mergeFacts(F);
-    T_.filter(t=>t.group===g&&prog(t)===0&&!isMs(t)).forEach(t=>rules.forEach(([k,re,lab])=>{ if(facts[k]?.length&&re.test(t.name)) A("info",t.id,`Los archivos de «${g}» mencionan ${lab} (${facts[k].slice(0,3).join(", ")}); ${t.id} sigue en 0%`) }));
-  });
-  const fr=new Map(); Object.values(files).forEach(f=>(f.facts?.freqMHz||[]).forEach(v=>{ if(!fr.has(v))fr.set(v,new Set()); fr.get(v).add(f.name) }));
-  if(fr.size>1) al.push({sev:"info",id:null,msg:`Se mencionan ${fr.size} frecuencias distintas en los archivos (${[...fr.keys()].slice(0,5).map(fmtMHz).join(", ")}). Normal si son enlaces distintos; confirma cuál es cuál.`});
-  const ord={err:0,warn:1,info:2,go:3}; al.sort((a,b)=>ord[a.sev]-ord[b.sev]);
-  return al;
-}
-const fmtMHz=v=>v>=1000?(v/1000)+" GHz":v+" MHz";
-
-/* ============ ARCHIVOS: extracción + análisis local ============ */
-const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("No se pudo cargar "+src));document.head.appendChild(s)});
-async function extractText(file){
-  const n=file.name.toLowerCase(), ext=n.split(".").pop();
-  if(["txt","md","csv","json","html","xml","tsv","log"].includes(ext)) return await file.text();
-  if(ext==="docx"){ if(!window.mammoth) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"); return (await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()})).value }
-  if(ext==="xlsx"||ext==="xls"){ if(!window.XLSX) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"); const wb=XLSX.read(await file.arrayBuffer()); return wb.SheetNames.map(s=>"## "+s+"\n"+XLSX.utils.sheet_to_csv(wb.Sheets[s])).join("\n\n") }
-  if(ext==="pdf"){ if(!window.pdfjsLib){ await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"); pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js" }
-    const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise; let out=""; for(let i=1;i<=Math.min(pdf.numPages,40);i++){ const pg=await pdf.getPage(i); out+=(await pg.getTextContent()).items.map(x=>x.str).join(" ")+"\n\n" } return out }
-  return "";
-}
-const MONTHS="enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre";
-function extractFacts(text){
-  const uniq=(a,n)=>[...new Set(a)].slice(0,n), num=s=>parseFloat(String(s).replace(",","."));
-  const freq=[...text.matchAll(/(\d{1,4}(?:[.,]\d{1,3})?)\s?(kHz|MHz|GHz)\b/gi)].map(m=>({v:num(m[1]),u:m[2].toLowerCase()}));
-  const toMHz=f=>f.u==="khz"?f.v/1000:f.u==="ghz"?f.v*1000:f.v;
-  const freqMHz=uniq(freq.map(toMHz).filter(v=>v>=1&&v<=100000),10);
-  const power=uniq([...text.matchAll(/(\d{1,4}(?:[.,]\d+)?)\s?(mW|dBm|dBW|W)\b/g)].map(m=>`${m[1]} ${m[2]}`),8);
-  const orbit=uniq([...text.matchAll(/(\d{2,5})\s?km\b/g)].map(m=>m[1]+" km").concat([...text.matchAll(/(\d{1,3}(?:[.,]\d+)?)\s?°/g)].map(m=>m[1]+"°")),8);
-  const dates=uniq([...text.matchAll(/\b(20\d{2}-\d{2}-\d{2})\b/g)].map(m=>m[1]).concat([...text.matchAll(/\b(\d{1,2}\/\d{1,2}\/20\d{2})\b/g)].map(m=>m[1]),[...text.matchAll(new RegExp(`\\b(\\d{1,2} de (?:${MONTHS})(?: de 20\\d{2})?)`,"gi"))].map(m=>m[1])),8);
-  const models=uniq([...text.matchAll(/\b[A-Z][A-Z0-9]{1,}(?:-[A-Z0-9]+){1,4}\b/g)].map(m=>m[0]).filter(x=>!/^(T|M)-\d+$/.test(x)&&x.length>4),8);
-  const orgs=uniq([...text.matchAll(/\b(SIGET|UIT|IARU|CNAF|API|CR|MIFR|SpaceCap|GIMS)\b/g)].map(m=>m[1]),8);
-  return {freq:uniq(freqMHz.map(fmtMHz),10),freqMHz,power,orbit,dates,models,orgs};
-}
-const KW={frecuencia:3,mhz:3,ghz:3,potencia:2,antena:2,enlace:2,uplink:2,downlink:2,siget:2,uit:2,iarU:2,iaru:2,api:1,banda:2,modulación:2,órbita:2,altitud:2,inclinación:2,transceptor:3,estación:1,eirp:2,pendiente:2,confirmado:2,decisión:2,requisito:2,debe:1,deberá:1,plazo:2,fecha:1,riesgo:2,conclusión:2,resumen:2,objetivo:2,misión:1,radiación:2,sensor:2,datos:1};
-function summarize(text){
-  const clean=text.replace(/\s+/g," ").trim(); if(clean.length<=420) return clean;
-  const parts=text.split(/(?<=[.!?])\s+|\n{2,}|\n(?=[#\-*•\d])/).map(s=>s.replace(/\s+/g," ").trim()).filter(s=>s.length>=40&&s.length<=380);
-  if(!parts.length) return clean.slice(0,420)+"…";
-  const tf={}; parts.forEach(s=>s.toLowerCase().match(/[a-záéíóúñ]{4,}/g)?.forEach(w=>tf[w]=(tf[w]||0)+1));
-  const sc=parts.map((s,i)=>{ const w=s.toLowerCase().match(/[a-záéíóúñ]{4,}/g)||[]; let v=w.reduce((a,x)=>a+(KW[x]||0)+Math.min(tf[x]||0,4)*.2,0)/Math.sqrt(w.length+1); if(/\d+\s?(MHz|GHz|W|km)/i.test(s))v+=1.5; if(i<3)v+=.8; return{s,i,v} });
-  return sc.sort((a,b)=>b.v-a.v).slice(0,4).sort((a,b)=>a.i-b.i).map(x=>x.s).join(" ");
-}
-function mergeFacts(F){ const m={freq:[],freqMHz:[],power:[],orbit:[],dates:[],models:[],orgs:[]}; F.forEach(f=>Object.keys(m).forEach(k=>m[k]=[...new Set(m[k].concat(f.facts?.[k]||[]))])); return m }
-
-async function aiCall(prompt){
-  const key=localStorage.getItem("gantt.aikey"); if(!key)throw new Error("Falta la clave de API (⚙ Ajustes)");
-  const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:900,messages:[{role:"user",content:prompt}]})});
-  const j=await r.json(); if(!r.ok)throw new Error(j.error?.message||("HTTP "+r.status)); return j.content.map(c=>c.text||"").join("");
-}
-const taskDigest=g=>Object.values(tasks).filter(t=>t.group===g).map(t=>`- ${t.id} ${t.name} [${t.start}→${t.end}, ${prog(t)}%${t.owner?", "+t.owner:""}]`).join("\n");
-
-/* ============ ESCALA / RENDER GANTT ============ */
-const PX={day:40,week:17,month:4.4,quarter:1.5};
-function range(){const L=Object.values(tasks);if(!L.length)return[TODAY-10,TODAY+60];return[Math.min(...L.map(t=>d2n(t.start)),TODAY)-10,Math.max(...L.map(t=>d2n(t.end)),TODAY)+25]}
-function ticks(a,b){const out=[],loc=(n,o)=>new Date(n*DAY).toLocaleDateString("es",{...o,timeZone:"UTC"});
-  if(zoom==="day"){for(let n=a;n<=b;n++){const d=new Date(n*DAY);out.push([n,d.getUTCDate()===1||n===a?loc(n,{day:"numeric",month:"short"}):String(d.getUTCDate())])}}
-  else if(zoom==="week"){let n=a-((new Date(a*DAY).getUTCDay()+6)%7);for(;n<=b;n+=7)out.push([n,loc(n,{day:"numeric",month:"short"})])}
-  else{const D=new Date(a*DAY);let y=D.getUTCFullYear(),m=D.getUTCMonth();const st=zoom==="quarter"?3:1;if(zoom==="quarter")m=Math.floor(m/3)*3;
-    for(;;){const n=Math.round(Date.UTC(y,m,1)/DAY);if(n>b)break;out.push([n,zoom==="quarter"?`T${Math.floor(m/3)+1} '${String(y).slice(2)}`:loc(n,{month:"short",year:"2-digit"})]);m+=st;if(m>11){m-=12;y++}}}
-  return out}
-let viewState={rows:[],a:0,px:1};
-function matchFilter(t){
-  const q=$("#q").value.trim().toLowerCase(), f=$("#flt").value;
-  if(q&&!(`${t.id} ${t.name} ${t.group} ${t.owner||""}`.toLowerCase().includes(q)))return false;
-  const s=eff(t); if(f==="late")return s==="risk"; if(f==="active")return s==="active"; if(f==="todo")return s==="todo"; if(f==="done")return s==="done";
-  if(f==="mine"){const w=who().toLowerCase(); return w!=="anónimo"&&(t.owner||"").toLowerCase().includes(w)} return true}
-function ordered(){const by=$("#sort").value,G={};Object.values(tasks).forEach(t=>(G[t.group||"Sin fase"]||=[]).push(t));
-  const cmp={start:(a,b)=>d2n(a.start)-d2n(b.start)||a.order-b.order,id:(a,b)=>a.id.localeCompare(b.id),name:(a,b)=>a.name.localeCompare(b.name)}[by];
-  return Object.keys(G).sort().map(g=>({g,all:G[g],list:G[g].filter(matchFilter).sort(cmp)}))}
-function render(){
-  const [a,b]=range(),px=PX[zoom],W=Math.ceil((b-a+1)*px),X=n=>(n-a)*px,tk=ticks(a,b);
-  let grid=tk.map(([n])=>`<div class="grid" style="left:${X(n)}px"></div>`).join("");
-  for(let n=a;n<=b&&px>=10;n++){const wd=new Date(n*DAY).getUTCDay();if(wd===0||wd===6)grid+=`<div class="wk" style="left:${X(n)}px;width:${px}px"></div>`}
-  let h=`<div class="row hd"><div class="l">Tarea</div><div class="t" style="width:${W}px">${tk.map(([n,l])=>`<div class="tick" style="left:${X(n)}px">${esc(l)}</div>`).join("")}</div></div>`;
-  const rows=[]; let idx=0; const alerts=analyze();
-  ordered().forEach(({g,all,list})=>{ if(!list.length)return;
-    const s=Math.min(...all.map(t=>d2n(t.start))),e=Math.max(...all.map(t=>d2n(t.end))),work=all.filter(t=>!isMs(t));
-    const dur=work.reduce((x,t)=>x+(d2n(t.end)-d2n(t.start)+1),0)||1, pr=Math.round(work.reduce((x,t)=>x+prog(t)*(d2n(t.end)-d2n(t.start)+1),0)/dur), open=!collapsed[g];
-    h+=`<div class="row g" data-row="g:${esc(g)}"><div class="l" data-g="${esc(g)}"><span>${open?"▾":"▸"}</span><span class="nm">${esc(g)}</span><span class="ow">${all.length} · ${pr}%</span></div><div class="t" style="width:${W}px">${grid}<div class="gb" style="left:${X(s)}px;width:${(e-s+1)*px}px"></div></div></div>`;
-    idx++;
-    if(open)list.forEach(t=>{rows.push({id:t.id,idx:idx++});h+=taskRow(t,a,px,W,grid,alerts)});
-  });
-  if(!rows.length&&!idx)h+=`<div class="empty" style="margin:20px">No hay tareas que coincidan con el filtro.</div>`;
-  const H=44+idx*ROW;
-  const sc=$("#wrap"),sl=sc.scrollLeft,st=sc.scrollTop;
-  sc.innerHTML=`<div class="canvas">${h}<div class="today" style="left:${LEFT+X(TODAY)+px/2}px;top:0;height:${H}px"></div><svg class="arrows" id="arrows" width="${W}" height="${H}"></svg></div>`;
-  sc.dataset.a=a; sc.scrollLeft=sl; sc.scrollTop=st; viewState={rows,a,px};
-  drawArrows();
-  $("#groups").innerHTML=[...new Set(Object.values(tasks).map(t=>t.group))].map(g=>`<option value="${esc(g)}">`).join("");
-}
-function taskRow(t,a,px,W,grid,alerts){
-  const s=d2n(t.start),e=d2n(t.end),x=(s-a)*px,st=eff(t),p=prog(t),dp=deps(t);
-  const blocked=alerts.some(al=>al.id===t.id&&al.sev==="err"), ready=alerts.some(al=>al.id===t.id&&al.sev==="go");
-  let bar;
-  if(isMs(t))bar=`<div class="ms ${t.type==="mt"?"mt":""} c-${st}" data-id="${esc(t.id)}" style="left:${x+px/2-9}px" title="${esc(t.name)} · ${t.start} · ${p}%"></div><div class="pct" style="left:${x+px/2+16}px">${p}%</div>`;
-  else{const w=Math.max((e-s+1)*px,8);bar=`<div class="bk" data-id="${esc(t.id)}" style="left:${x}px;width:${w}px" title="${esc(t.name)}\n${t.start} → ${t.end} · ${p}%"><div class="rest c-${st}"></div><div class="fill c-${st}" style="width:${p}%"></div>${w>90?`<div class="tx">${esc(t.name)}</div>`:""}<div class="h a"></div><div class="h b"></div></div><div class="pct" style="left:${x+w+6}px">${p}%</div>`}
-  return `<div class="row" data-row="${esc(t.id)}"><div class="l" data-id="${esc(t.id)}"><span class="dot c-${st}"></span><span class="id">${esc(t.id)}</span><span class="nm">${isMs(t)?"◆ ":""}${esc(t.name)}</span>${ready?'<span class="badge go">lista</span>':""}${blocked?'<span class="badge bl">alerta</span>':""}<span class="ow">${esc(t.owner||"")}</span></div><div class="t" style="width:${W}px">${grid}${bar}</div></div>`;
-}
-function drawArrows(){
-  const svg=$("#arrows"); if(!svg)return; const {rows,a,px}=viewState, pos={}; rows.forEach(r=>pos[r.id]=r.idx);
-  const mid=id=>44+pos[id]*ROW+ROW/2, L=t=>(d2n(t.start)-a)*px+(isMs(t)?px/2-9:0), R=t=>isMs(t)?(d2n(t.start)-a)*px+px/2+9:(d2n(t.end)-a+1)*px;
-  let out=`<defs><marker id="ar" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7z" fill="rgba(148,163,184,.9)"/></marker><marker id="arb" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7z" fill="#f43f5e"/></marker></defs>`;
-  Object.values(tasks).forEach(t=>{ if(pos[t.id]===undefined)return; deps(t).forEach(d=>{ const p=tasks[d]; if(!p||pos[d]===undefined)return;
-    const x1=R(p),y1=mid(d),x2=L(t),y2=mid(t.id),bad=d2n(t.end)<endEff(p), c=Math.max(14,Math.abs(x2-x1)/2), done=prog(p)>=100; if(done&&d2n(t.start)-d2n(p.end)>14)return;
-    const dx=x2>=x1+14?`M${x1},${y1} C${x1+c},${y1} ${x2-c},${y2} ${x2},${y2}`:`M${x1},${y1} h10 V${(y1+y2)/2} H${x2-10} V${y2} H${x2}`;
-    out+=`<path class="${bad?"bad":done?"ok":""}" d="${dx}" marker-end="url(#${bad?"arb":"ar"})"/>` }) });
-  svg.innerHTML=out;
-}
-
-/* ============ PANELES ============ */
-function projectProgress(){const w=Object.values(tasks).filter(t=>!isMs(t)),d=w.reduce((x,t)=>x+(d2n(t.end)-d2n(t.start)+1),0)||1;return Math.round(w.reduce((x,t)=>x+prog(t)*(d2n(t.end)-d2n(t.start)+1),0)/d)}
-function renderKpis(al){
-  const pg=projectProgress(), nx=Object.values(tasks).filter(t=>isMs(t)&&prog(t)<100&&d2n(t.start)>=TODAY).sort((a,b)=>d2n(a.start)-d2n(b.start))[0];
-  const er=al.filter(a=>a.sev==="err").length,wa=al.filter(a=>a.sev==="warn").length,nf=Object.keys(files).length;
-  const C=2*Math.PI*20;
-  $("#kpis").innerHTML=`
-  <div class="kpi ring"><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="6"/><circle cx="26" cy="26" r="20" fill="none" stroke="url(#kg)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C*pg/100} ${C}" transform="rotate(-90 26 26)"/><defs><linearGradient id="kg"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs></svg><div><b>${pg}%</b><span>Avance global</span></div></div>
-  <div class="kpi"><span>Próximo hito</span><b>${nx?Math.max(0,d2n(nx.start)-TODAY)+" d":"—"}</b><small>${nx?esc(nx.name):"sin hitos pendientes"}</small></div>
-  <div class="kpi"><span>Núcleo de coherencia</span><b style="color:${er?"var(--rd)":wa?"var(--am)":"var(--gr)"}">${er?er+" crítica"+(er>1?"s":""):wa?wa+" aviso"+(wa>1?"s":""):"Todo en orden"}</b><small>${lastAuto?`último ajuste: ${lastAuto}`:"verificando dependencias en tiempo real"}</small></div>
-  <div class="kpi"><span>Archivos analizados</span><b>${nf}</b><small>${nf?"síntesis por sección en 📎":"sube archivos en 📎"}</small></div>`;
-  $("#sub").textContent=`${Object.keys(tasks).length} elementos · hoy ${n2d(TODAY)} · ${sync.url()?"edición en vivo activada":"modo local (configura ⚙ para edición en vivo)"}`;
-  $("#alN").textContent=(er+wa)?`(${er+wa})`:"";
-}
-const ICON={err:"⛔",warn:"⚠️",go:"🟢",info:"💡"};
-function renderAlerts(al){
-  $("#p-al").innerHTML=al.length?al.map((a,i)=>`<div class="al ${a.sev}" data-i="${i}"><i>${ICON[a.sev]}</i><div>${esc(a.msg)}</div></div>`).join(""):`<div class="empty">Sin hallazgos. Las dependencias, fechas y avances son coherentes.</div>`;
-  $$("#p-al .al").forEach(el=>el.onclick=()=>{const a=al[+el.dataset.i];if(a.id)focusTask(a.id)});
-}
-function renderNet(al){
-  const G=[...new Set(Object.values(tasks).map(t=>t.group))].sort(); if(!G.length){$("#p-net").innerHTML='<div class="empty">Sin fases.</div>';return}
-  const cx=190,cy=150,R=92,pos={}; G.forEach((g,i)=>{const an=-Math.PI/2+i*2*Math.PI/G.length;pos[g]={x:cx+R*Math.cos(an),y:cy+R*Math.sin(an),an}});
-  const E={}; Object.values(tasks).forEach(t=>deps(t).forEach(d=>{const p=tasks[d];if(!p||p.group===t.group)return;const k=p.group+"|"+t.group;(E[k]||={n:0,bad:false}).n++;if(d2n(t.end)<endEff(p))E[k].bad=true}));
-  let svg=`<defs><marker id="na" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6z" fill="#22d3ee"/></marker></defs>`;
-  Object.entries(E).forEach(([k,e])=>{const [a,b]=k.split("|"),A=pos[a],B=pos[b],dx=B.x-A.x,dy=B.y-A.y,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,mx=(A.x+B.x)/2+(-uy)*18,my=(A.y+B.y)/2+ux*18;
-    svg+=`<path class="edge ${e.bad?"bad":""}" style="stroke-width:${1+e.n*.5}" d="M${A.x+ux*24},${A.y+uy*24} Q${mx},${my} ${B.x-ux*28},${B.y-uy*28}" marker-end="url(#na)"/>`});
-  G.forEach(g=>{const all=Object.values(tasks).filter(t=>t.group===g),work=all.filter(t=>!isMs(t)),d=work.reduce((x,t)=>x+(d2n(t.end)-d2n(t.start)+1),0)||1,p=Math.round(work.reduce((x,t)=>x+prog(t)*(d2n(t.end)-d2n(t.start)+1),0)/d);
-    const gal=al.filter(a=>a.g===g),col=gal.some(a=>a.sev==="err")?"#f43f5e":gal.some(a=>a.sev==="warn")?"#fbbf24":p>=100?"#34d399":"#22d3ee",P=pos[g],C=2*Math.PI*18,pulse=all.some(t=>t.upd&&Date.now()-t.upd<30000);
-    const lx=P.x,ly=P.y+34,anc="middle",nm=g.split("·")[1]?.trim()||g;
-    svg+=`<g class="node ${pulse?"pulse":""}" data-g="${esc(g)}"><circle class="halo" cx="${P.x}" cy="${P.y}" r="20" fill="none" stroke="${col}"/><circle cx="${P.x}" cy="${P.y}" r="18" fill="#0e1527" stroke="rgba(255,255,255,.12)" stroke-width="5"/><circle class="core" cx="${P.x}" cy="${P.y}" r="18" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}" transform="rotate(-90 ${P.x} ${P.y})" style="filter:drop-shadow(0 0 5px ${col})"/><text x="${P.x}" y="${P.y+4}" text-anchor="middle" style="font-weight:700;font-size:11px">${esc(g.split("·")[0].trim())}</text><text x="${lx}" y="${ly}" text-anchor="${anc}">${esc(nm.length>16?nm.slice(0,15)+"…":nm)}</text><text x="${lx}" y="${ly+11}" text-anchor="${anc}" style="fill:${col};font-size:10px">${p}%</text></g>`});
-  const er=al.filter(a=>a.sev==="err").length;
-  $("#p-net").innerHTML=`<h4>Red de fases en tiempo real</h4><svg id="net" viewBox="0 0 380 300">${svg}</svg>
-  <p class="note">Cada nodo es una fase (el anillo es su avance). Las flechas animadas son dependencias entre fases; se ponen rojas cuando una fase termina antes que de la que depende. Si una avanza o se atrasa, las demás se recalculan: hitos heredan el avance de sus tareas, y con «Reprogramar en cadena» las fechas se mueven solas. Toca un nodo para ver sus archivos.</p>
-  <h4>Estado</h4><div class="al ${er?"err":"go"}" style="cursor:default"><i>${er?"⛔":"🟢"}</i><div>${er?`${er} hallazgo(s) crítico(s). Revisa la pestaña Alertas.`:"Las fases están coordinadas entre sí."}</div></div>`;
-  $$("#net .node").forEach(n=>n.onclick=()=>{curSection=n.dataset.g;showTab("fi");renderFiles()});
-}
-let curSection=null;
-function renderFiles(){
-  const G=[...new Set(Object.values(tasks).map(t=>t.group))].sort(); if(!curSection||!G.includes(curSection))curSection=G[0];
-  const F=Object.values(files).filter(f=>f.group===curSection).sort((a,b)=>b.added-a.added), facts=mergeFacts(F), key=slug(curSection), sy=syn[key], hasKey=!!localStorage.getItem("gantt.aikey");
-  const gt=Object.values(tasks).filter(t=>t.group===curSection), pr=gt.length?Math.round(gt.filter(t=>!isMs(t)).reduce((x,t)=>x+prog(t),0)/Math.max(1,gt.filter(t=>!isMs(t)).length)):0, late=gt.filter(t=>eff(t)==="risk").length;
-  const chips=(arr,c)=>arr.length?`<div class="chips">${arr.map(x=>`<span class="chip ${c}">${esc(x)}</span>`).join("")}</div>`:"";
-  $("#p-fi").innerHTML=`<h4>Sección</h4><select id="sec" style="width:100%">${G.map(g=>`<option ${g===curSection?"selected":""}>${esc(g)}</option>`).join("")}</select>
-  <h4>Cargar archivos a esta sección</h4><div class="drop" id="drop">📎 Arrastra archivos o haz clic<br><small>PDF · DOCX · XLSX · CSV · TXT · MD · JSON (máx. 15 MB)</small></div>
-  <p class="note">El texto se lee en tu navegador. Si hay sincronización, solo se comparte el resumen y los datos extraídos, no el archivo.</p>
-  <h4>Síntesis de la sección</h4><div class="syn">${esc(`${gt.length} elementos · avance ${pr}% · ${late} atrasada(s) · ${F.length} archivo(s).`)}${F.length?"\n\n"+esc(F.map(f=>"• "+f.name+": "+(f.ai?f.ai.split("\n")[0]:f.summary.slice(0,160)+"…")).join("\n")):"\n\nSin archivos todavía."}</div>
-  ${chips(facts.freq,"f")}${chips(facts.power,"p")}${chips(facts.orbit,"p")}${chips(facts.dates,"d")}${chips(facts.models,"")}
-  ${sy?`<h4>Síntesis IA · ${esc(sy.by)} · ${new Date(sy.t).toLocaleString("es-SV")}</h4><div class="syn">${esc(sy.text)}</div>`:""}
-  <div style="margin-top:8px"><button class="mini primary" id="synBtn" ${F.length&&hasKey?"":"disabled title='Necesita archivos y clave de IA (⚙)'"}>✨ Sintetizar sección con IA</button></div>
-  <h4>Archivos (${F.length})</h4>${F.length?F.map(f=>`<div class="fc" data-f="${esc(f.id)}"><div class="hd2"><span>📄</span><b title="${esc(f.name)}">${esc(f.name)}</b><button class="mini" data-act="ai" ${hasKey&&ftext[f.id]?"":"disabled title='Necesita clave de IA y el texto en este navegador'"}>IA</button><button class="mini danger" data-act="del">✕</button></div><div class="note">${(f.size/1024).toFixed(0)} KB · ${esc(f.by)} · ${new Date(f.added).toLocaleDateString("es-SV")}</div><p>${esc(f.ai||f.summary||"Sin texto extraíble (imagen u otro formato).")}</p>${chips(f.facts?.freq||[],"f")}${chips(f.facts?.power||[],"p")}${chips(f.facts?.dates||[],"d")}${chips(f.facts?.models||[],"")}</div>`).join(""):`<div class="empty">Aún no hay archivos en esta sección.</div>`}`;
-  $("#sec").onchange=e=>{curSection=e.target.value;renderFiles()};
-  const dr=$("#drop");dr.onclick=()=>$("#ffile").click();
-  dr.ondragover=e=>{e.preventDefault();dr.classList.add("over")};dr.ondragleave=()=>dr.classList.remove("over");dr.ondrop=e=>{e.preventDefault();dr.classList.remove("over");addFiles([...e.dataTransfer.files])};
-  $$("#p-fi .fc").forEach(c=>c.querySelectorAll("button").forEach(b=>b.onclick=()=>{const id=c.dataset.f;if(b.dataset.act==="del")removeFile(id);else aiFile(id)}));
-  $("#synBtn").onclick=aiSection;
-}
-function renderLog(){ $("#p-lg").innerHTML=`<div class="lg">${localLog.length?localLog.slice().reverse().map(e=>`<div><b>${esc(e.by)}</b> ${esc(e.msg)}<br><small>${new Date(e.t).toLocaleString("es-SV")}</small></div>`).join(""):'<div class="empty">Sin cambios todavía.</div>'}</div>` }
-function showTab(p){$$(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));$$(".pane").forEach(x=>x.classList.toggle("on",x.id==="p-"+p))}
-$$(".tabs button").forEach(b=>b.onclick=()=>{showTab(b.dataset.p);if(b.dataset.p==="fi")renderFiles()});
-
-async function addFiles(list){
-  for(const f of list){
-    if(f.size>15*1024*1024){toast(`«${f.name}» supera 15 MB`);continue}
-    toast(`Analizando ${f.name}…`);
-    let text="";try{text=await extractText(f)}catch(e){toast("No se pudo leer: "+e.message);console.warn(e)}
-    const id="F-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-    const rec={id,name:f.name,size:f.size,group:curSection,added:Date.now(),by:who(),summary:text?summarize(text):"",facts:text?extractFacts(text):{}};
-    files[id]=rec; ftext[id]=text.slice(0,40000); lsSet("ftext",ftext); saveAll(); sync.put("files",id,rec); sync.log(`subió «${f.name}» a «${curSection}»`);
-  }
-  refresh(); renderFiles(); toast("Archivo(s) analizado(s)");
-}
-function removeFile(id){const f=files[id];if(!f||!confirm(`¿Quitar «${f.name}»?`))return;delete files[id];delete ftext[id];lsSet("ftext",ftext);saveAll();sync.del("files",id);sync.log(`quitó «${f.name}»`);refresh();renderFiles()}
-async function aiFile(id){
-  const f=files[id]; if(!ftext[id])return; toast("Analizando con IA…");
-  try{ f.ai=await aiCall(`Eres un asistente de ingeniería de RF para un proyecto de satélite científico en El Salvador. Del siguiente documento (sección «${f.group}»), responde en español, máximo 120 palabras: 1) síntesis relevante, 2) datos clave (frecuencias, potencias, fechas, modelos), 3) si algo contradice o complementa estas tareas del proyecto:\n${taskDigest(f.group)}\n\nDOCUMENTO «${f.name}»:\n${ftext[id].slice(0,12000)}`);
-    saveAll(); sync.put("files",id,f); sync.log(`analizó «${f.name}» con IA`); renderFiles(); }catch(e){toast("IA: "+e.message)}
-}
-async function aiSection(){
-  const F=Object.values(files).filter(f=>f.group===curSection); toast("Sintetizando con IA…");
-  try{ const text=await aiCall(`Eres un asistente de ingeniería de RF para un proyecto de satélite científico. Sintetiza en español (máx. 170 palabras, viñetas cortas) el estado de la sección «${curSection}»: qué sabemos, qué falta, riesgos y siguiente paso. Tareas:\n${taskDigest(curSection)}\n\nResúmenes de archivos:\n${F.map(f=>"- "+f.name+": "+(f.ai||f.summary)).join("\n")}`);
-    syn[slug(curSection)]={text,by:who(),t:Date.now()}; saveAll(); sync.put("syn",slug(curSection),syn[slug(curSection)]); renderFiles() }catch(e){toast("IA: "+e.message)}
-}
-
-/* ============ REFRESCO CENTRAL + MOTOR ============ */
-function refresh(fromRemote){
-  const ch=autoSchedule();
-  if(ch.length){ saveAll(); ch.forEach(t=>sync.put("tasks",t.id,t)); lastAuto=`${ch.length} tarea(s) reprogramada(s) a las ${new Date().toLocaleTimeString("es-SV",{hour:"2-digit",minute:"2-digit"})}`; sync.log(`motor reprogramó en cadena: ${ch.map(t=>t.id).join(", ")}`); toast("Motor: se reprogramaron "+ch.length+" tarea(s) dependientes") }
-  const al=analyze(); render(); renderKpis(al); renderAlerts(al); renderNet(al); renderLog();
-  if($("#p-fi").classList.contains("on")&&!fromRemote)renderFiles();
-}
-function commit(t,msg){t.upd=Date.now();t.by=who();tasks[t.id]=t;saveAll();sync.put("tasks",t.id,t);if(msg)sync.log(msg);refresh()}
-function focusTask(id){const t=tasks[id];if(!t)return;if(collapsed[t.group]){collapsed[t.group]=false;lsSet("collapsed",collapsed);render()}
-  const el=document.querySelector(`.row[data-row="${CSS.escape(id)}"]`);if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1800)}}
-
-/* ============ INTERACCIÓN ============ */
-let drag=null;
-$("#wrap").addEventListener("pointerdown",ev=>{const bar=ev.target.closest(".bk");if(!bar)return;const t=tasks[bar.dataset.id],mode=ev.target.classList.contains("a")?"l":ev.target.classList.contains("b")?"r":"m";
-  drag={t,bar,mode,x0:ev.clientX,s:d2n(t.start),e:d2n(t.end),moved:false};dragging=true;bar.setPointerCapture(ev.pointerId)});
-$("#wrap").addEventListener("pointermove",ev=>{if(!drag)return;const dd=Math.round((ev.clientX-drag.x0)/PX[zoom]);if(dd!==0)drag.moved=true;if(!drag.moved)return;
-  let s=drag.s,e=drag.e;if(drag.mode==="m"){s+=dd;e+=dd}else if(drag.mode==="l")s=Math.min(s+dd,e);else e=Math.max(e+dd,s);drag.ns=s;drag.ne=e;
-  drag.bar.style.left=(s-viewState.a)*PX[zoom]+"px";drag.bar.style.width=Math.max((e-s+1)*PX[zoom],8)+"px"});
-$("#wrap").addEventListener("pointerup",()=>{if(!drag)return;const d=drag;drag=null;dragging=false;
-  if(d.moved&&d.ns!=null){d.t.start=n2d(d.ns);d.t.end=n2d(d.ne);commit(d.t,`movió «${d.t.name}» a ${d.t.start} → ${d.t.end}`)}else if(!d.moved)openDlg(d.t.id);
-  if(pendingRemote){pendingRemote=false;sync.pull().catch(()=>{})}});
-$("#wrap").addEventListener("click",ev=>{const g=ev.target.closest("[data-g]");if(g){collapsed[g.dataset.g]=!collapsed[g.dataset.g];lsSet("collapsed",collapsed);render();return}
-  const ms=ev.target.closest(".ms");if(ms){openDlg(ms.dataset.id);return}const l=ev.target.closest(".l[data-id]");if(l)openDlg(l.dataset.id)});
-
-let editing=null;
-function openDlg(id,preset){const t=id?tasks[id]:preset;editing=id?t:null;
-  $("#dtitle").textContent=id?`${t.id}`:(isMs(t)?"Nuevo hito":"Nueva tarea");
-  $("#f_name").value=t.name||"";$("#f_group").value=t.group||"";$("#f_type").value=t.type||"task";$("#f_start").value=t.start;$("#f_end").value=t.end;$("#f_prog").value=t.progress||0;$("#f_status").value=t.status||"auto";$("#f_owner").value=t.owner||"";$("#f_notes").value=t.notes||"";
-  const cur=new Set(deps(t));$("#f_deps").innerHTML=Object.values(tasks).filter(x=>x.id!==t.id).sort((a,b)=>a.id.localeCompare(b.id)).map(x=>`<option value="${esc(x.id)}" ${cur.has(x.id)?"selected":""}>${esc(x.id)} · ${esc(x.name.slice(0,60))}</option>`).join("");
-  $("#f_del").style.display=id?"":"none";$("#dlg").dataset.pre=id?"":JSON.stringify(preset);$("#dlg").showModal()}
-$$("[data-pq]").forEach(b=>b.onclick=()=>$("#f_prog").value=b.dataset.pq);
-$("#f_cancel").onclick=()=>$("#dlg").close();
-$("#frm").addEventListener("submit",()=>{const type=$("#f_type").value;let s=$("#f_start").value,e=$("#f_end").value;if(type!=="task")e=s;if(e<s)e=s;
-  const base=editing||JSON.parse($("#dlg").dataset.pre);
-  const t=Object.assign({},base,{name:$("#f_name").value.trim(),group:$("#f_group").value.trim()||"Sin fase",type,start:s,end:e,progress:Math.max(0,Math.min(100,+$("#f_prog").value||0)),status:$("#f_status").value,owner:$("#f_owner").value.trim(),notes:$("#f_notes").value,deps:[...$("#f_deps").selectedOptions].map(o=>o.value)});
-  commit(t,editing?`editó «${t.name}»`:`creó «${t.name}»`)});
-$("#f_del").onclick=()=>{if(editing&&confirm(`¿Eliminar «${editing.name}»?`)){const id=editing.id;delete tasks[id];Object.values(tasks).forEach(x=>{if(deps(x).includes(id)){x.deps=deps(x).filter(d=>d!==id);sync.put("tasks",x.id,x)}});saveAll();sync.del("tasks",id);sync.log(`eliminó «${editing.name}»`);$("#dlg").close();refresh()}};
-const newId=p=>{let n=1;while(tasks[`${p}-${String(n).padStart(3,"0")}`])n++;return`${p}-${String(n).padStart(3,"0")}`};
-const firstG=()=>curSection||Object.values(tasks)[0]?.group||"";
-$("#addTask").onclick=()=>openDlg(null,{id:newId("T"),name:"",group:firstG(),type:"task",start:n2d(TODAY),end:n2d(TODAY+3),progress:0,status:"auto",owner:"",notes:"",deps:[],order:Date.now()});
-$("#addMs").onclick=()=>openDlg(null,{id:newId("M"),name:"",group:firstG(),type:"ms",start:n2d(TODAY+7),end:n2d(TODAY+7),progress:0,status:"auto",owner:"",notes:"",deps:[],order:Date.now()});
-
-$$("[data-z]").forEach(b=>b.onclick=()=>{zoom=b.dataset.z;$$("[data-z]").forEach(x=>x.classList.toggle("on",x===b));render();goToday()});
-function goToday(){const w=$("#wrap");w.scrollLeft=Math.max(0,(TODAY-viewState.a)*PX[zoom]-w.clientWidth/2+LEFT/2)}
-$("#today").onclick=goToday;$("#sort").onchange=render;$("#flt").onchange=render;$("#q").oninput=render;
-$("#who").onchange=()=>localStorage.setItem("gantt.who",$("#who").value.trim());
-$("#auto").onchange=()=>{localStorage.setItem("gantt.auto",$("#auto").checked?"1":"0");refresh()};
-$("#pdf").onclick=()=>window.print();
-$("#exp").onclick=()=>{const b=new Blob([JSON.stringify({room:CFG.room,exported:new Date().toISOString(),tasks:Object.values(tasks),files:Object.values(files)},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`gantt-${n2d(TODAY)}.json`;a.click()};
-$("#imp").onclick=()=>$("#file").click();
-$("#file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text()),L=Array.isArray(d)?d:d.tasks;if(!Array.isArray(L))throw 0;if(!confirm(`Importar ${L.length} elementos? Reemplaza los actuales.`))return;
-  Object.keys(tasks).forEach(id=>sync.del("tasks",id));tasks={};L.forEach((t,i)=>{t.order??=i;tasks[t.id]=t});saveAll();Object.values(tasks).forEach(t=>sync.put("tasks",t.id,t));sync.log(`importó ${L.length} elementos`);refresh()}catch{toast("Archivo JSON no válido")}e.target.value=""};
-$("#ffile").onchange=e=>{addFiles([...e.target.files]);e.target.value=""};
-$("#cfg").onclick=()=>{$("#c_url").value=localStorage.getItem("gantt.db")||CFG.firebaseDbUrl||"";$("#c_key").value=localStorage.getItem("gantt.aikey")||"";$("#cdlg").showModal()};
-$("#c_cancel").onclick=()=>$("#cdlg").close();
-$("#c_clear").onclick=()=>{localStorage.removeItem("gantt.db");localStorage.removeItem("gantt.aikey");$("#cdlg").close();location.reload()};
-$("#cdlg form").addEventListener("submit",()=>{const u=$("#c_url").value.trim(),k=$("#c_key").value.trim();if(/^https:\/\/.+/.test(u))localStorage.setItem("gantt.db",u);else localStorage.removeItem("gantt.db");if(k)localStorage.setItem("gantt.aikey",k);else localStorage.removeItem("gantt.aikey");setTimeout(()=>location.reload(),50)});
-
-/* ============ ARRANQUE ============ */
-(function(){
-  const q=new URLSearchParams(location.search).get("db");if(q&&/^https:\/\/[\w.-]+/.test(q)){localStorage.setItem("gantt.db",q);history.replaceState(null,"",location.pathname)}
-  $("#title").textContent=CFG.projectTitle;document.title=CFG.projectTitle+" · Gantt";
-  load();refresh();setTimeout(goToday,0);sync.start();
-  setInterval(()=>{if(!dragging&&!$("#dlg").open)renderNet(analyze())},30000);
-})();
-</script>
 </body>
 </html>

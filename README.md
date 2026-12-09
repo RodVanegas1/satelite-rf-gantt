@@ -42,3 +42,12 @@ sube las tareas iniciales si la sala está vacía.
 
 - `index.html` – aplicación completa
 - `config.js` – título, sala y URL de Firebase
+
+## v3 · Cronograma completo, nodos compartidos, cifrado
+
+- **Cronograma completo (dic 2026 → ene 2028)**: base documental, recopilación técnica, expediente SIGET, UIT (peor caso), JAXA y gestión. Presentación a SIGET y JAXA el **4 de enero de 2027**; aprobaciones tomadas con ≈3 meses por revisión y rondas de observaciones en el peor caso. Todo lo posterior al 4 de enero es **estimación de planificación** (estado «plan»), no plazo oficial: confirmar con cada entidad.
+- **Avances**: documentos ya hechos al 100 %; T-042 60 %, T-040 15 %, T-010 10 %, etc. Edítalos desde la tarea.
+- **Nombre obligatorio** para cualquier cambio; **exportación cifrada** (ZIP AES-256, contraseña aleatoria distinta por ZIP, se muestra una sola vez); **Agenda** (.ics / texto / HTML / PDF) sin detalles internos.
+- **Nodos compartidos**: el workflow `.github/workflows/pages.yml` corre `scripts/research.mjs` cada 6 h (y en cada push), guarda `data/knowledge.json` y lo publica; la página lo carga al abrir y lo fusiona con la base de conocimiento local. Usa solo fuentes públicas (Wikipedia).
+- **Edición en vivo entre personas** requiere Firebase (`config.js` → `firebaseDbUrl`); sin él, cada navegador guarda sus tareas localmente y el conocimiento de los nodos sí se comparte vía el workflow.
+- Pruebas: pestaña **Salud** → «Ejecutar pruebas» (14 pruebas, con autorreparación de datos).
