@@ -276,5 +276,43 @@
   "t": 1796849790961,
   "v": 1,
   "sig": "Equipo para seguir el satélite desde la estación terrena"
+ },
+ {
+  "id": "K-ad1972f5",
+  "type": "research",
+  "topic": "Agencia de Exploración Aeroespacial de Japón",
+  "title": "Agencia Japonesa de Exploración Aeroespacial",
+  "text": "La Agencia Japonesa de Exploración Aeroespacial (en inglés: Japan Aerospace Exploration Agency   es la agencia espacial y aeroespacial nacional japonesa. Mediante la fusión de tres organizaciones previamente independientes, JAXA se formó el 1 de octubre de 2003. JAXA es responsable de la investigación, el desarrollo tecnológico y el lanzamiento de satélites en órbita, y está involucrada en muchas misiones más avanzadas como la exploración de asteroides y la posible exploración humana de la Luna. Su lema es One JAXA y su eslogan corporativo es Explore to Realize.",
+  "url": "https://es.wikipedia.org/wiki/Agencia_Japonesa_de_Exploraci%C3%B3n_Aeroespacial",
+  "conf": "enciclopedia",
+  "rel": "",
+  "group": "reg",
+  "tasks": [
+   "J-050",
+   "J-052"
+  ],
+  "by": "nodo Investigador (workflow)",
+  "t": 1796850461588,
+  "v": 1,
+  "sig": "Agencia que revisa la seguridad y el lanzamiento"
+ },
+ {
+  "id": "K-d1875e8",
+  "type": "research",
+  "topic": "Kibō módulo Estación Espacial Internacional",
+  "title": "Kibo",
+  "text": "El Módulo de Experimentos Japonés, (JEM) (en inglés: Japanese Experiment Module, llamado Kibō , es un módulo japonés de la Estación Espacial Internacional desarrollado por la JAXA. Es el módulo más grande de la estación y está acoplado al Harmony. Las primeras dos secciones fueron lanzadas en las misiones del Transbordador Espacial STS-123 y STS-124. La tercera y última fue lanzada en la STS-127.",
+  "url": "https://es.wikipedia.org/wiki/Kibo",
+  "conf": "enciclopedia",
+  "rel": "",
+  "group": "reg",
+  "tasks": [
+   "J-052",
+   "M-J5"
+  ],
+  "by": "nodo Investigador (workflow)",
+  "t": 1796850462304,
+  "v": 1,
+  "sig": "Módulo japonés desde donde se despliegan satélites pequeños"
  }
 ]
