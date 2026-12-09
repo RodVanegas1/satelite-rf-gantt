@@ -258,6 +258,22 @@ Objetivo: paquete congelado el ${TK("M-004")?TK("M-004").start:"2026-12-23"}; pr
 - [ ] Paquete JAXA revisado
 - [ ] Copia de respaldo cifrada exportada
 `}
+function docBandas(){ const B=(typeof BANDS!=="undefined"&&BANDS)||null; if(!B)return "# Bandas candidatas (Art. 5)\nPendiente: el nodo Frecuencias aún no cargó data/bands.json.";
+ const rows=B.bandas.map(b=>{ const r=bandVerdict(b); return `| ${b.mhz[0]}–${b.mhz[1]} | ${b.servicios} | ${b.art5} | ${r.inR?"Sí":"No"} | ${r.v} | ${b.riesgo} | ${b.verificar.join("; ")} |`}).join("\n");
+ return `# Bandas candidatas dentro del rango de trabajo (Art. 5) — BORRADOR
+${B.aviso}
+
+Rango de la antena (${B.antena.nombre}): ${B.antena.min}–${B.antena.max} MHz. ${B.antena.nota}.
+
+| MHz | Servicios (hipótesis) | Art. 5 / uso | ¿En rango? | Viabilidad preliminar | Riesgo | Por verificar |
+|---|---|---|---|---|---|---|
+${rows}
+
+## Reglas
+- No se fija ninguna frecuencia (campos 2.17/2.38 del F03) hasta decidirlo el equipo y verificar CNAF y Art. 5 vigente.
+- IARU es condicional y no es autorización legal.
+- Confirmar con SIGET si el formulario válido es F03 o GT-DAE-3.
+`}
 const DOCS=[
  {key:"oficio",name:"Borrador_Oficio_Consulta_SIGET.md",group:"Expediente",fn:docOficio,tasks:[["T-042",80]]},
  {key:"cotiz",name:"Borrador_Solicitud_Cotizacion_Ground_Station.md",group:"Ground station",fn:docCotizacion,tasks:[["G-003",40],["G-002",50]]},
@@ -270,12 +286,13 @@ const DOCS=[
  {key:"exp",name:"Expediente_Tecnico_Preliminar_Indice_y_Estado.md",group:"Expediente",fn:docExped,tasks:[["T-040",30]]},
  {key:"adm",name:"Checklist_Datos_Administrativos.md",group:"Expediente",fn:docAdmin,tasks:[["T-041",10]]},
  {key:"dat",name:"Solicitud_de_Datos_al_Equipo.md",group:"Recopilación",fn:docDatos,tasks:[["T-010",20],["T-011",15],["T-012",20],["T-013",15],["T-014",15],["T-022",15]]},
+ {key:"bandas",name:"Bandas_Candidatas_Art5.md",group:"Análisis regulatorio",fn:docBandas,tasks:[["T-030",45],["T-031",30]]},
  {key:"gs",name:"Documentacion_Ground_Station.md",group:"Ground station",fn:docGS,tasks:[["G-001",30]]},
  {key:"fin",name:"Checklist_Revision_Final_Paquete.md",group:"Expediente",fn:docFinal,tasks:[["T-044",15]]}
 ];
 const gblob=id=>new Blob([ftext[id]||""],{type:"text/markdown;charset=utf-8"});
 async function stepDoc(){
-  work("doc","Creando y actualizando documentos…"); let n=0;
+  work("doc","Creando y actualizando documentos…"); let n=0; try{ await loadBands() }catch{}
   // 1) clasificar solos los archivos que aún no tienen sección
   for(const f of Object.values(files)){ if(f.group&&f.auto!==undefined)continue; const g=classifyDoc(f.name,ftext[f.id]); if(g&&g!==f.group){ f.group=g; f.auto=true; sync.put("files",f.id,f); n++ } else if(!f.group){ const G=[...new Set(Object.values(tasks).map(t=>t.group))]; f.group=G.find(x=>x.includes("Recopilación"))||G[0]||""; f.auto=true; sync.put("files",f.id,f); n++ } else if(f.auto===undefined){ f.auto=false } }
   // 2) generar/actualizar documentos (solo si cambió su contenido)

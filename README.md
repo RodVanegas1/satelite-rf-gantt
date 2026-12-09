@@ -64,3 +64,8 @@ Para que **cada sesión vea lo mismo** (tareas, archivos, textos, conocimiento d
 4. Con eso se sincronizan tareas, archivos (original ≤ 3 MB + texto + resumen), síntesis y base de conocimiento. Cada archivo tiene 👁 (ver texto) y ⬇ (descargar original).
 
 Cambios de alcance: se quitó la estructura/CAD (otra sección) y se agregó el grupo **8 · Ground station y presupuestos** (documentación, cotizaciones, comparación, presupuesto y aprobación).
+
+## Cambios v6
+- Sin clave al entrar: la nube guarda datos legibles. El cifrado queda solo en la exportación (ZIP AES-256, contraseña nueva por exportación).
+- Botón "Exportar cronograma" (texto WhatsApp, .ics, HTML, PDF; sin detalles de nodos).
+- Nodo Frecuencias: evalúa `data/bands.json` (hipótesis Art. 5, a verificar con CNAF/SIGET) y genera "Bandas candidatas".
