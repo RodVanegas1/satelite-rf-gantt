@@ -91,5 +91,98 @@
   "t": 1796847088138,
   "v": 1,
   "sig": "Tipo de órbita y tiempos de visibilidad"
+ },
+ {
+  "id": "K-876a9a39",
+  "type": "research",
+  "topic": "Estación terrena",
+  "title": "Telepuerto",
+  "text": "Un telepuerto, estación terrestre o estación terrena es una estación de radio terrestre para telecomunicaciones para la retransmisión de distintos servicios de televisión, voz y datos vía satélite. Estos complejos, que reciben su nombre por las similitudes conceptuales que presenta con las estaciones portuarias, son puntos de conexión entre los satélites y las redes de comunicaciones terrestres, permitiendo la transmisión y recepción de señales de comunicación y solventando así la falta de redes de transmisión por cable en áreas remotas o aisladas. Suelen estar formados por un conjunto de grandes antenas que emiten las señales ya preparadas al satélite.",
+  "url": "https://es.wikipedia.org/wiki/Telepuerto",
+  "conf": "enciclopedia",
+  "rel": "",
+  "group": "rf",
+  "tasks": [
+   "T-022"
+  ],
+  "by": "nodo Investigador (workflow)",
+  "t": 1796847824118,
+  "v": 1,
+  "sig": "Segmento terreno del enlace"
+ },
+ {
+  "id": "K-734f8f3e",
+  "type": "research",
+  "topic": "Telemetría",
+  "title": "Telemetría",
+  "text": "La telemetría es una tecnología que permite la medición remota de magnitudes físicas y el posterior envío de la información hacia el operador del sistema. El término procede del griego τῆlε tele, 'distancia' y μετρον metron, 'medida'.",
+  "url": "https://es.wikipedia.org/wiki/Telemetr%C3%ADa",
+  "conf": "enciclopedia",
+  "rel": "",
+  "group": "rf",
+  "tasks": [
+   "T-020",
+   "T-021"
+  ],
+  "by": "nodo Investigador (workflow)",
+  "t": 1796847824626,
+  "v": 1,
+  "sig": "Enlace de datos de estado del satélite"
+ },
+ {
+  "id": "K-ef3ab9e4",
+  "type": "research",
+  "topic": "Reglamento de Radiocomunicaciones",
+  "title": "Reglamento de Radiocomunicaciones de la UIT",
+  "text": "El Reglamento de Radiocomunicaciones es el texto de un tratado intergubernamental de la Unión Internacional de Telecomunicaciones (UIT), el organismo que coordina y normaliza el funcionamiento de las redes y servicios de telecomunicaciones. El primer Reglamento de Radiocomunicaciones se concluyó en Berlín en el año de 1906 y se le conoció como el Reglamento del Servicio de Radiotelegrafía.",
+  "url": "https://es.wikipedia.org/wiki/Reglamento_de_Radiocomunicaciones_de_la_UIT",
+  "conf": "enciclopedia",
+  "rel": "",
+  "group": "reg",
+  "tasks": [
+   "T-031",
+   "T-051"
+  ],
+  "by": "nodo Investigador (workflow)",
+  "t": 1796847825155,
+  "v": 1,
+  "sig": "Marco internacional de bandas y servicios"
+ },
+ {
+  "id": "K-317224c5",
+  "type": "research",
+  "topic": "Unión Internacional de Telecomunicaciones",
+  "title": "Unión Internacional de Telecomunicaciones",
+  "text": "La Unión Internacional de Telecomunicaciones (UIT) es el organismo especializado en telecomunicaciones de la Organización de las Naciones Unidas (ONU), encargado de regular las telecomunicaciones a nivel internacional entre las distintas administraciones y empresas operadoras. Su sede se encuentra en la ciudad de Ginebra (Suiza).",
+  "url": "https://es.wikipedia.org/wiki/Uni%C3%B3n_Internacional_de_Telecomunicaciones",
+  "conf": "enciclopedia",
+  "rel": "",
+  "group": "reg",
+  "tasks": [
+   "T-050",
+   "T-052"
+  ],
+  "by": "nodo Investigador (workflow)",
+  "t": 1796847825759,
+  "v": 1,
+  "sig": "Registro internacional de frecuencias satelitales"
+ },
+ {
+  "id": "K-4d8d1c50",
+  "type": "research",
+  "topic": "Servicio de exploración de la Tierra por satélite",
+  "title": "Exploración espacial",
+  "text": "La exploración espacial designa los esfuerzos del ser humano en estudiar el espacio y sus astros desde el punto de vista científico y de su explotación económica. Estos esfuerzos pueden involucrar tanto seres humanos viajando en naves espaciales como satélites con recursos de telemetría o sondas teleguiadas enviadas a otros planetas.",
+  "url": "https://es.wikipedia.org/wiki/Exploraci%C3%B3n_espacial",
+  "conf": "enciclopedia",
+  "rel": "",
+  "group": "reg",
+  "tasks": [
+   "T-030"
+  ],
+  "by": "nodo Investigador (workflow)",
+  "t": 1796847826388,
+  "v": 1,
+  "sig": "Clasificación del servicio de la carga útil"
  }
 ]
