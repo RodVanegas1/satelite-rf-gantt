@@ -191,9 +191,9 @@ const TESTS=[
    await sec.derive("otra-clave-distinta-9"); if(!(await sec.dec(e)).fail)throw new Error("una clave incorrecta abre el dato");
    const room=await sec.room({tasks:{x:e,y:{id:"y"}}}); sec.plainSeen=0;
    return "cifra, detecta alteraciones, rechaza claves incorrectas y no repite IV" } finally { sec.key=old } }],
- ["Pedidos de los nodos",()=>{ const bak=JSON.stringify(queue), bt=JSON.stringify(tasks); try{ const t0=Object.values(tasks).find(x=>!isMs(x)); const e={id:"Q-test",target:"general",text:`progreso ${t0.id} ${(prog(t0)+1)%100}`,by:"Prueba",t:Date.now(),u:Date.now(),status:"pendiente"}; queue["Q-test"]=e; qRun(e);
+ ["Pedidos de los nodos",()=>{ const bak=JSON.stringify(queue), bt=JSON.stringify(tasks), sp=sync.put, sl=sync.log; sync.put=async()=>{}; sync.log=()=>{}; try{ const t0=Object.values(tasks).find(x=>!isMs(x)); const e={id:"Q-test",target:"general",text:`progreso ${t0.id} ${(prog(t0)+1)%100}`,by:"Prueba",t:Date.now(),u:Date.now(),status:"pendiente"}; queue["Q-test"]=e; qRun(e);
    if(e.status!=="hecho")throw new Error("no ejecutó un comando válido: "+e.res); const e2={id:"Q-t2",target:"general",text:"haz algo raro",by:"Prueba",t:Date.now(),u:Date.now(),status:"pendiente"}; qRun(e2); if(e2.status!=="revisar")throw new Error("debió dejar el pedido libre para una persona");
-   return "ejecuta comandos y deja a una persona lo que no entiende" } finally { queue=JSON.parse(bak); tasks=JSON.parse(bt); qSave(); saveAll() } }],
+   return "ejecuta comandos y deja a una persona lo que no entiende" } finally { sync.put=sp; sync.log=sl; queue=JSON.parse(bak); tasks=JSON.parse(bt); qSave(); saveAll() } }],
  ["Almacenamiento local",()=>{ try{ localStorage.setItem("__t","1"); if(localStorage.getItem("__t")!=="1")throw 0; localStorage.removeItem("__t") }catch{ throw new Error("el navegador no permite guardar datos locales (¿modo privado?): los cambios se perderán al cerrar") } return "lectura y escritura correctas"}],
  ["Contraseñas del ZIP: aleatorias y únicas",()=>{ if(typeof genPassword!=="function")throw new Error("módulo de exportación no cargado"); const S=new Set();
    for(let i=0;i<300;i++){ const p=genPassword(); if(!/^[A-Za-z0-9]{6}(-[A-Za-z0-9]{6}){3}$/.test(p))throw new Error("formato inesperado: "+p); S.add(p) }
