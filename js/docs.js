@@ -301,8 +301,8 @@ async function stepDoc(){
     const rec={id,name:d.name,size:text.length,group,added:cur?cur.added:Date.now(),upd:Date.now(),by:"nodo Documentalista",summary:summarize(text.replace(/[#|*`-]/g," ")),facts:extractFacts(text),gen:true,sig,auto:true,cloud:true};
     files[id]=rec; ftext[id]=text.slice(0,40000); n++; sync.put("files",id,rec); sync.put("ftext",id,ftext[id]); learnAdd("doc",(cur?"actualizó ":"creó ")+d.name) }
   // 3) versión mejorada de cada documento SUBIDO (ficha estructurada; se rehace cuando cambia el contenido o el estado del F03)
-  for(const f of Object.values(files).filter(x=>!x.gen&&ftext[x.id])){ const id="F-v-"+f.id, text=docMejorado(f), sig=hash32(text), cur=files[id]; if(cur&&(cur.sig===sig||cur.manual))continue;
-    const rec={id,name:f.name.replace(/\.[^.]+$/,"")+" — versión mejorada.md",size:text.length,group:f.group,added:cur?cur.added:Date.now(),upd:Date.now(),by:"nodo Documentalista",summary:summarize(text.replace(/[#|*`-]/g," ")),facts:f.facts||{},gen:true,sig,auto:true,cloud:true,ver:(cur?(cur.ver||2)+1:2),src:f.id};
+  for(const f of Object.values(files).filter(x=>!x.gen&&ftext[x.id])){ const id="F-v-"+f.id, text=docMejorado(f), sig=hash32(text.replace(/\(v\d+\)/,"")), cur=files[id]; if(cur&&(cur.sig===sig||cur.manual))continue;
+    const rec={id,name:f.name.replace(/\.[^.]+$/,"")+" — versión mejorada.md",size:text.length,group:f.group,added:cur?cur.added:Date.now(),upd:Date.now(),by:"nodo Documentalista",summary:summarize(text.replace(/[#|*`-]/g," ")),facts:f.facts||{},gen:true,sig,auto:true,cloud:true,ver:(cur?((cur.ver||2)>20?2:(cur.ver||2)+1):2),src:f.id};
     files[id]=rec; ftext[id]=text.slice(0,40000); n++; sync.put("files",id,rec); sync.put("ftext",id,ftext[id]); learnAdd("doc",`${cur?"mejoró":"creó"} la versión v${rec.ver} de «${f.name}»`) }
   if(n){ lsSet("ftext",ftext); saveAll(); if(typeof renderFiles==="function")renderFiles() }
   rest("doc",`${DOCS.length} documento(s) vigentes · ${n} cambio(s)`,n);
