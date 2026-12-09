@@ -72,6 +72,8 @@ const TOPICS=[
  {q:"Servicio de aficionados por satélite",dom:"reg",hint:["T-032"],why:"Cuándo aplicaría coordinación IARU"},
  {q:"Unión Internacional de Radioaficionados",dom:"reg",hint:["T-032"],why:"La IARU coordina frecuencias, no otorga licencias"},
  {q:"Superintendencia General de Electricidad y Telecomunicaciones",dom:"reg",hint:["T-042","T-043"],why:"Autoridad nacional ante la que se tramita"},
+ {q:"Radio definida por software",dom:"rf",hint:["G-002"],why:"Opción habitual de radio para estaciones terrenas pequeñas"},
+ {q:"Antena de seguimiento satelital",dom:"rf",hint:["G-001","G-002"],why:"Equipo para seguir el satélite desde la estación terrena"},
  {q:"Agencia de Exploración Aeroespacial de Japón",dom:"reg",hint:["J-050","J-052"],why:"Agencia que revisa la seguridad y el lanzamiento"},
  {q:"Kibō módulo Estación Espacial Internacional",dom:"reg",hint:["J-052","M-J5"],why:"Módulo japonés desde donde se despliegan satélites pequeños"}
 ];
@@ -97,6 +99,7 @@ const FUND=[
  {k:"servicio",label:"Servicio y regulación",dom:"reg",tasks:["T-030","T-031","T-032"],need:"clasificación del servicio, CNAF/RR e IARU solo si aplica"},
  {k:"siget",label:"Trámite ante SIGET",dom:"reg",tasks:["T-041","T-042","T-043","M-003","M-004"],need:"datos administrativos y consulta formal"},
  {k:"uit",label:"Notificación UIT (2027-2028)",dom:"reg",tasks:["T-050","T-051","T-052","T-053","T-054","T-055"],need:"decisión API vs CR, filing electrónico y plazos de la UIT"},
+ {k:"gs",label:"Ground station y presupuestos",dom:"rf",tasks:["G-001","G-002","G-003","G-005","G-006","G-007"],need:"documentación de la estación, cotizaciones reales y presupuesto aprobado"},
  {k:"jaxa",label:"Seguridad y comunicación con JAXA",dom:"reg",tasks:["J-050","M-J3","J-052","J-053","J-054","M-J4"],need:"paquete de documentos, rondas de comentarios y aprobación"}
 ];
 function fundamentals(){

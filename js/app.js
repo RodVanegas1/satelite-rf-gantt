@@ -9,7 +9,7 @@ const slug=g=>String(g).replace(/[^A-Za-z0-9]+/g,"_").slice(0,60)||"x";
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),2600)}
 
 /* ============ DATOS INICIALES (genéricos; sin datos confidenciales) ============ */
-const G0="0 · Base documental",G1="1 · Recopilación técnica",G2="2 · Arquitectura de enlaces",G3="3 · Análisis regulatorio",G4="4 · Expediente y SIGET",G5="5 · UIT (peor caso 2027-2028)",G6="6 · JAXA · Seguridad y comunicación",G7="7 · Gestión y calendario";
+const G0="0 · Base documental",G1="1 · Recopilación técnica",G2="2 · Arquitectura de enlaces",G3="3 · Análisis regulatorio",G4="4 · Expediente y SIGET",G5="5 · UIT (peor caso 2027-2028)",G6="6 · JAXA · Seguridad y comunicación",G7="7 · Gestión y calendario",G8="8 · Ground station y presupuestos";
 const T=(id,name,group,start,end,progress,owner,notes,deps=[],type="task",status="auto")=>({id,name,group,start,end,progress,status,owner,notes,type,deps});
 const EST="Estimación de planificación (peor caso). No es un plazo oficial: confirmar con la entidad.";
 const SEED=[
@@ -39,7 +39,7 @@ const SEED=[
  /* 4 · Expediente y SIGET */
  T("T-040","Expediente técnico preliminar (plantilla maestra)",G4,"2026-12-14","2026-12-18",15,"Área RF","Estructura lista; faltan datos técnicos.",["T-021"]),
  T("T-041","Datos administrativos: entidad, representante, notificaciones, firma",G4,"2026-12-09","2026-12-18",0,"Dirección del proyecto","Sin esto SIGET no puede identificar al solicitante."),
- T("T-042","Oficio de consulta a SIGET: procedimiento aplicable (F03 vs GT-DAE-3)",G4,"2026-12-15","2026-12-18",60,"Coordinación","Borrador redactado. Preguntas clave: trámite para satélite propio y estación terrena, formulario vigente, documentos, API vs coordinación, CNAF vigente.",["T-041"]),
+ T("T-042","Oficio de consulta a SIGET: procedimiento aplicable (F03 vs GT-DAE-3)",G4,"2026-12-15","2026-12-18",60,"Coordinación","Borrador redactado. Preguntas clave: trámite para satélite propio y estación terrena, formulario vigente, documentos, API vs coordinación, CNAF vigente.",[]),
  T("T-044","Correcciones, anexos y revisión final del paquete (antes de vacaciones)",G4,"2026-12-19","2026-12-23",0,"Área RF","No presentar datos supuestos como definitivos.",["T-040","T-042"]),
  T("M-004","Paquete completo congelado antes de vacaciones",G4,"2026-12-23","2026-12-23",0,"Coordinación","Si faltan datos confirmados, se presenta lo disponible como consulta, sin inventar parámetros.",["T-044"],"ms"),
  T("T-043","Envío de consulta y documentación a SIGET (4 de enero)",G4,"2027-01-04","2027-01-04",0,"Coordinación","Se presenta el 4 de enero por las vacaciones del equipo.",["T-044","T-042","T-040"]),
@@ -57,33 +57,35 @@ const SEED=[
  T("T-055","Comentarios y coordinación con otras administraciones (peor caso ≈ 4 meses)",G5,"2027-09-21","2028-01-21",0,"UIT / SIGET","Si el lanzamiento ocurre antes, confirmar con SIGET/UIT qué debe estar completado: no asumirlo. "+EST,["T-054"],"task","plan"),
  T("M-007","Resultado del proceso UIT (peor caso)",G5,"2028-01-21","2028-01-21",0,"UIT","",["T-055"],"mt"),
  /* 6 · JAXA */
- T("J-036","Investigación y organización del diseño (estructura)",G6,"2026-06-01","2026-07-24",100,"Estructura","Fechas leídas del Gantt de estructura original (±2 días)."),
- T("J-037","Definición preliminar de la estructura",G6,"2026-07-26","2026-08-31",100,"Estructura","Fechas leídas del Gantt de estructura original (±2 días)."),
- T("J-038","Evaluación de materiales y requisitos de aceptación",G6,"2026-08-20","2026-09-24",100,"Estructura","Fechas leídas del Gantt de estructura original (±2 días)."),
- T("J-039","Desarrollo CAD y análisis estructural preliminar",G6,"2026-08-27","2026-11-18",70,"Estructura","Va con retraso respecto al plan original (terminaba ~18 nov). El motor recalcula lo que depende de esto."),
- T("J-040","Iteración para manufactura y ensamble",G6,"2026-10-03","2026-11-30",0,"Estructura","Fechas del Gantt de estructura original (±2 días)."),
- T("J-041","Prototipado",G6,"2026-11-02","2026-12-03",0,"Estructura","Fechas del Gantt de estructura original (±2 días)."),
- T("J-042","Consolidación del diseño preliminar",G6,"2026-11-02","2026-12-24",0,"Estructura","Fechas del Gantt de estructura original (±2 días)."),
- T("M-J1","Finalización del diseño preliminar de la estructura",G6,"2026-12-24","2026-12-24",0,"Estructura","Hereda el avance de las tareas de estructura.",["J-039","J-040","J-041","J-042"],"ms"),
- T("M-J2","Decisión: manufactura aditiva o sustractiva",G6,"2027-03-15","2027-03-15",0,"Estructura","Fecha leída del Gantt de estructura original.",[],"mt"),
- T("J-050","Preparar paquete de documentos para JAXA (RF + estructura + seguridad)",G6,"2026-12-14","2026-12-23",0,"Coordinación + Área RF","Entregar a JAXA solo parámetros de RF confirmados. Confirmar con JAXA el formato exacto.",["T-033","T-040"]),
+ T("J-050","Preparar paquete de documentos para JAXA (RF + seguridad)",G6,"2026-12-14","2026-12-23",0,"Coordinación + Área RF","Entregar a JAXA solo parámetros de RF confirmados. Confirmar con JAXA el formato exacto.",["T-033","T-040"]),
  T("M-J3","Presentación de documentos a JAXA — 4 de enero de 2027",G6,"2027-01-04","2027-01-04",0,"Coordinación","Se presenta el 4 de enero por las vacaciones del equipo.",["J-050"],"ms"),
  T("J-052","Revisión de seguridad de JAXA, ronda 1 (peor caso ≈ 3 meses)",G6,"2027-01-05","2027-04-05",0,"JAXA","Duración tomada de la experiencia del equipo (≈ 3 meses por documentos). "+EST,["M-J3"],"task","plan"),
- T("J-053","Responder comentarios de JAXA (ronda 1)",G6,"2027-04-06","2027-04-27",0,"Área RF + Estructura",EST,["J-052"],"task","plan"),
+ T("J-053","Responder comentarios de JAXA (ronda 1)",G6,"2027-04-06","2027-04-27",0,"Área RF",EST,["J-052"],"task","plan"),
  T("J-054","Revisión de JAXA, ronda 2 y aprobación de la fase (peor caso ≈ 2 meses)",G6,"2027-04-28","2027-06-27",0,"JAXA",EST,["J-053"],"task","plan"),
  T("M-J4","Aprobación de seguridad de JAXA (peor caso)",G6,"2027-06-28","2027-06-28",0,"JAXA","Si JAXA responde antes, el resto se adelanta.",["J-054"],"mt"),
  T("J-056","Seguimiento y comunicación con JAXA (correos / reuniones)",G6,"2027-01-05","2027-06-28",0,"Coordinación","Registrar cada comunicación en la pestaña Actividad.",[],"task","plan"),
  T("M-J5","Confirmar ventana de lanzamiento y requisitos de interfaz con JAXA",G6,"2027-01-29","2027-01-29",0,"Coordinación","Fecha tentativa: define qué plazos de SIGET/UIT son críticos.",[],"mt"),
+
+ /* 8 · Ground station y presupuestos (los precios y especificaciones NO se inventan: se llenan con las cotizaciones reales) */
+ T("G-001","Documentación de la ground station: ubicación, coordenadas, equipo, antena, ganancia y radio",G8,"2026-12-10","2026-12-18",0,"Estación terrena","Alimenta el expediente SIGET y el filing UIT. Solo datos confirmados; lo pendiente se marca como pendiente.",["T-022"]),
+ T("G-002","Lista de equipos y servicios a cotizar (según diseño de la estación)",G8,"2026-12-10","2026-12-12",0,"Estación terrena + Área RF","Se define con los parámetros de T-011/T-012; no cotizar frecuencias aún no confirmadas.",["T-011"]),
+ T("G-003","Solicitar cotizaciones a proveedores (mínimo 3 por rubro)",G8,"2026-12-14","2026-12-16",0,"Estación terrena","Pedir precio, plazo de entrega, garantía y vigencia de la oferta.",["G-002"]),
+ T("G-004","Respuesta de proveedores (incluye cierre por vacaciones)",G8,"2026-12-17","2027-01-08",0,"Proveedores","Plazo estimado; los proveedores también cierran en fin de año.",["G-003"],"task","plan"),
+ T("G-005","Comparar cotizaciones y elegir proveedor por rubro",G8,"2027-01-11","2027-01-15",0,"Estación terrena + Área RF","",["G-004","G-001"]),
+ T("G-006","Presupuesto consolidado de la ground station",G8,"2027-01-18","2027-01-22",0,"Estación terrena + Dirección","Con valores reales de las cotizaciones.",["G-005"]),
+ T("G-007","Aprobación del presupuesto (peor caso ≈ 1 mes)",G8,"2027-01-25","2027-02-26",0,"Dirección del proyecto","Estimación de planificación: confirmar con quien aprueba.",["G-006"],"task","plan"),
+ T("M-G1","Presupuesto de ground station aprobado (peor caso)",G8,"2027-02-26","2027-02-26",0,"Dirección del proyecto","",["G-007"],"mt"),
+ T("G-008","Compra, entrega e instalación (plazo según cotizaciones)",G8,"2027-03-01","2027-05-28",0,"Estación terrena","Plazo provisional; reemplazar por el plazo real de entrega de cada proveedor.",["M-G1"],"task","plan"),
  /* 7 · Gestión */
  T("T-015","Gantt completo del área RF (proyección total con tiempos de aprobación)",G7,"2026-12-09","2026-12-14",70,"Área RF","Pedido: tenerlo completo el fin de semana o a inicios de la otra semana."),
  T("M-005","Gantt completo compartido con el equipo",G7,"2026-12-14","2026-12-14",0,"Área RF","",["T-015"],"ms"),
  T("T-016","Vacaciones del equipo (sin avance ni respuestas)",G7,"2026-12-24","2027-01-03",0,"Equipo","Ajustar a las fechas reales de vacaciones.",[],"task","plan"),
 ].map((t,i)=>({...t,order:i}));
-const SEED_VER=3;
+const SEED_VER=4, SEED_REMOVED=["J-036","J-037","J-038","J-039","J-040","J-041","J-042","M-J1","M-J2"];
 const SEED_DEPS=Object.fromEntries(SEED.map(t=>[t.id,t.deps]));
 
 /* ============ ESTADO ============ */
-let tasks={}, files={}, syn={}, ftext={}, kb={}, localLog=[], collapsed={}, pxd=17, dragging=false, pendingRemote=false, lastAuto=null;
+let fblob={}, tasks={}, files={}, syn={}, ftext={}, kb={}, localLog=[], collapsed={}, pxd=17, dragging=false, pendingRemote=false, lastAuto=null;
 const LS=k=>"gantt2."+CFG.room+"."+k;
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(LS(k))||"null")??d}catch{return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(LS(k),JSON.stringify(v))}catch(e){console.warn("localStorage",e)}};
@@ -99,7 +101,10 @@ const saveAll=()=>{lsSet("tasks",tasks);lsSet("files",files);lsSet("syn",syn)};
 
 function migrate(){ let ch=[]; Object.values(tasks).forEach(t=>{ if(t.deps===undefined && SEED_DEPS[t.id] && !t.v){ t.deps=SEED_DEPS[t.id]; ch.push(t) } }); return ch }
 function seedMigrate(){ /* sube versiones del cronograma inicial sin pisar lo que el equipo ya editó (v=2) */
-  const ch=[]; if((+lsGet("seedver",0)||0)>=SEED_VER)return ch;
+  const ch=[];
+  SEED_REMOVED.forEach(id=>{ if(tasks[id]){ delete tasks[id]; if(sync&&sync.base)sync.del("tasks",id) } });
+  Object.values(tasks).forEach(t=>{ if(Array.isArray(t.deps)&&t.deps.some(d=>SEED_REMOVED.includes(d)))t.deps=t.deps.filter(d=>!SEED_REMOVED.includes(d)) });
+  if((+lsGet("seedver",0)||0)>=SEED_VER)return ch;
   SEED.forEach(t=>{ const c=tasks[t.id]; if(!c||!c.v){ tasks[t.id]=JSON.parse(JSON.stringify(t)); ch.push(tasks[t.id]) } });
   lsSet("seedver",SEED_VER); return ch }
 function load(){
@@ -135,8 +140,8 @@ const sync={base:null,es:null,
  async pull(first){
   if(!this.base)return; if(dragging){pendingRemote=true;return}
   const r=await fetch(`${this.base}.json`); if(!r.ok)throw new Error("HTTP "+r.status); const d=await r.json();
-  if(!d||!d.tasks){ if(first){ await Promise.all(Object.values(tasks).map(t=>this.put("tasks",t.id,t))); await Promise.all(Object.values(files).map(f=>this.put("files",f.id,f))); await Promise.all(Object.values(kb).map(k=>this.put("kb",k.id,k))); } return }
-  tasks=d.tasks; files=d.files||{}; syn=d.syn||{};
+  if(!d||!d.tasks){ if(first){ await Promise.all(Object.values(tasks).map(t=>this.put("tasks",t.id,t))); await Promise.all(Object.values(files).map(f=>this.put("files",f.id,f))); await Promise.all(Object.values(kb).map(k=>this.put("kb",k.id,k))); await Promise.all(Object.keys(ftext).map(i=>this.put("ftext",i,ftext[i]))); } return }
+  tasks=d.tasks; files=d.files||{}; syn=d.syn||{}; ftext=Object.assign({},d.ftext||{}); lsSet("ftext",ftext);
   {const loc=kb; kb=d.kb||{}; for(const id in loc){ if(!kb[id]){kb[id]=loc[id]; this.put("kb",id,loc[id])} } lsSet("kb",kb)}
   if(d.log) localLog=Object.values(d.log).sort((a,b)=>a.t-b.t).slice(-60);
   const m=migrate(); m.forEach(t=>this.put("tasks",t.id,t)); seedMigrate().forEach(t=>this.put("tasks",t.id,t));
@@ -361,22 +366,35 @@ function renderFiles(){
   const chips=(arr,c)=>arr.length?`<div class="chips">${arr.map(x=>`<span class="chip ${c}">${esc(x)}</span>`).join("")}</div>`:"";
   $("#p-fi").innerHTML=`<h4>Sección</h4><select id="sec" style="width:100%">${G.map(g=>`<option ${g===curSection?"selected":""}>${esc(g)}</option>`).join("")}</select>
   <h4>Cargar archivos a esta sección</h4><div class="drop" id="drop">📎 Arrastra archivos o haz clic<br><small>PDF · DOCX · XLSX · CSV · TXT · MD · JSON (máx. 15 MB)</small></div>
-  <p class="note">El texto se lee en tu navegador. Si hay sincronización, solo se comparte el resumen y los datos extraídos, no el archivo.</p>
+  <p class="note">Con sincronización en la nube, el archivo (≤ 3 MB), su texto y su resumen quedan disponibles para todo el equipo en su propia sesión.</p>
   <h4>Síntesis de la sección</h4><div class="syn">${esc(`${gt.length} elementos · avance ${pr}% · ${late} atrasada(s) · ${F.length} archivo(s).`)}${F.length?"\n\n"+esc(F.map(f=>"• "+f.name+": "+(f.ai?f.ai.split("\n")[0]:f.summary.slice(0,160)+"…")).join("\n")):"\n\nSin archivos todavía."}</div>
   ${chips(facts.freq,"f")}${chips(facts.power,"p")}${chips(facts.orbit,"p")}${chips(facts.dates,"d")}${chips(facts.models,"")}
   ${sy?`<h4>Síntesis IA · ${esc(sy.by)} · ${new Date(sy.t).toLocaleString("es-SV")}</h4><div class="syn">${esc(sy.text)}</div>`:""}
   <div style="margin-top:8px"><button class="mini primary" id="synBtn" ${F.length&&hasKey?"":"disabled title='Necesita archivos y clave de IA (⚙)'"}>✨ Sintetizar sección con IA</button></div>
-  <h4>Archivos (${F.length})</h4>${F.length?F.map(f=>`<div class="fc" data-f="${esc(f.id)}"><div class="hd2"><span>📄</span><b title="${esc(f.name)}">${esc(f.name)}</b><button class="mini" data-act="ai" ${hasKey&&ftext[f.id]?"":"disabled title='Necesita clave de IA y el texto en este navegador'"}>IA</button><button class="mini danger" data-act="del">✕</button></div><div class="note">${(f.size/1024).toFixed(0)} KB · ${esc(f.by)} · ${new Date(f.added).toLocaleDateString("es-SV")}</div><p>${esc(f.ai||f.summary||"Sin texto extraíble (imagen u otro formato).")}</p>${chips(f.facts?.freq||[],"f")}${chips(f.facts?.power||[],"p")}${chips(f.facts?.dates||[],"d")}${chips(f.facts?.models||[],"")}</div>`).join(""):`<div class="empty">Aún no hay archivos en esta sección.</div>`}`;
+  <h4>Archivos (${F.length})</h4>${F.length?F.map(f=>`<div class="fc" data-f="${esc(f.id)}"><div class="hd2"><span>📄</span><b title="${esc(f.name)}">${esc(f.name)}</b><button class="mini" data-act="ai" ${hasKey&&ftext[f.id]?"":"disabled title='Necesita clave de IA y el texto del archivo'"}>IA</button><button class="mini" data-act="view" title="Ver texto extraído">👁</button><button class="mini" data-act="dl" title="Descargar original">⬇</button><button class="mini danger" data-act="del">✕</button></div><div class="note">${(f.size/1024).toFixed(0)} KB · ${esc(f.by)} · ${new Date(f.added).toLocaleDateString("es-SV")}</div><p>${esc(f.ai||f.summary||"Sin texto extraíble (imagen u otro formato).")}</p>${chips(f.facts?.freq||[],"f")}${chips(f.facts?.power||[],"p")}${chips(f.facts?.dates||[],"d")}${chips(f.facts?.models||[],"")}</div>`).join(""):`<div class="empty">Aún no hay archivos en esta sección.</div>`}`;
   $("#sec").onchange=e=>{curSection=e.target.value;renderFiles()};
   const dr=$("#drop");dr.onclick=()=>$("#ffile").click();
   dr.ondragover=e=>{e.preventDefault();dr.classList.add("over")};dr.ondragleave=()=>dr.classList.remove("over");dr.ondrop=e=>{e.preventDefault();dr.classList.remove("over");addFiles([...e.dataTransfer.files])};
-  $$("#p-fi .fc").forEach(c=>c.querySelectorAll("button").forEach(b=>b.onclick=()=>{const id=c.dataset.f;if(b.dataset.act==="del")removeFile(id);else aiFile(id)}));
+  $$("#p-fi .fc").forEach(c=>c.querySelectorAll("button").forEach(b=>b.onclick=()=>{const id=c.dataset.f;if(b.dataset.act==="del")removeFile(id);else if(b.dataset.act==="view")viewText(id);else if(b.dataset.act==="dl")openFile(id);else aiFile(id)}));
   $("#synBtn").onclick=aiSection;
 }
 function renderLog(){ $("#p-lg").innerHTML=`<div class="lg">${localLog.length?localLog.slice().reverse().map(e=>`<div><b>${esc(e.by)}</b> ${esc(e.msg)}<br><small>${new Date(e.t).toLocaleString("es-SV")}</small></div>`).join(""):'<div class="empty">Sin cambios todavía.</div>'}</div>` }
 function showTab(p){$$(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));$$(".pane").forEach(x=>x.classList.toggle("on",x.id==="p-"+p))}
 $$(".tabs button").forEach(b=>b.onclick=()=>{showTab(b.dataset.p);if(b.dataset.p==="fi")renderFiles();if(typeof renderExtra==="function")renderExtra()});
 
+/* el archivo original también va a la nube (≤3 MB) para que cualquiera lo abra/descargue desde su sesión */
+const BLOBMAX=3*1024*1024;
+function b64(buf){ let s="",a=new Uint8Array(buf); for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000)); return btoa(s) }
+const blobUrl=id=>{ const u=sync.url(); return u?`${u}/${encodeURIComponent(CFG.room+"-files")}/${encodeURIComponent(id)}.json`:"" };
+async function storeBlob(id,f,rec){
+  fblob[id]=f; if(f.size>BLOBMAX){ rec.cloud=false; sync.put("files",id,rec); return }
+  try{ const data=b64(await f.arrayBuffer()); rec.cloud=!!sync.base; if(blobUrl(id))await fetch(blobUrl(id),{method:"PUT",body:JSON.stringify({name:f.name,type:f.type||"application/octet-stream",b64:data})}).catch(()=>{}); sync.put("files",id,rec) }catch(e){ console.warn(e) } }
+async function openFile(id){
+  const f=files[id]; if(!f)return; let blob=fblob[id];
+  if(!blob&&sync.base){ try{ const r=await fetch(blobUrl(id)); const d=await r.json(); if(d&&d.b64){ const bin=atob(d.b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); blob=new Blob([u],{type:d.type}) } }catch{} }
+  if(!blob){ toast(f.cloud===false?"Archivo >3 MB: solo está su texto y resumen en la nube":"El archivo original no está disponible"); return }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000) }
+function viewText(id){ const t=ftext[id]; if(!t){toast("Sin texto extraído");return} openX(`<h3>${esc(files[id].name)}</h3><pre style="white-space:pre-wrap;max-height:60vh;overflow:auto;font-size:12px">${esc(t)}</pre><form method="dialog"><button class="mini">Cerrar</button></form>`) }
 async function addFiles(list){if(!guard(()=>addFiles(list)))return;
   for(const f of list){
     if(f.size>15*1024*1024){toast(`«${f.name}» supera 15 MB`);continue}
@@ -384,11 +402,11 @@ async function addFiles(list){if(!guard(()=>addFiles(list)))return;
     let text="";try{text=await extractText(f)}catch(e){toast("No se pudo leer: "+e.message);console.warn(e)}
     const id="F-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
     const rec={id,name:f.name,size:f.size,group:curSection,added:Date.now(),by:who(),summary:text?summarize(text):"",facts:text?extractFacts(text):{}};
-    files[id]=rec; ftext[id]=text.slice(0,40000); lsSet("ftext",ftext); saveAll(); sync.put("files",id,rec); sync.log(`subió «${f.name}» a «${curSection}»`);
+    files[id]=rec; ftext[id]=text.slice(0,40000); lsSet("ftext",ftext); saveAll(); sync.put("files",id,rec); sync.put("ftext",id,ftext[id]); await storeBlob(id,f,rec); sync.log(`subió «${f.name}» a «${curSection}»`);
   }
   refresh(); renderFiles(); toast("Archivo(s) analizado(s)");
 }
-function removeFile(id){if(!guard(()=>removeFile(id)))return;const f=files[id];if(!f||!confirm(`¿Quitar «${f.name}»?`))return;delete files[id];delete ftext[id];lsSet("ftext",ftext);saveAll();sync.del("files",id);sync.log(`quitó «${f.name}»`);refresh();renderFiles()}
+function removeFile(id){if(!guard(()=>removeFile(id)))return;const f=files[id];if(!f||!confirm(`¿Quitar «${f.name}»?`))return;delete files[id];delete ftext[id];delete fblob[id];lsSet("ftext",ftext);saveAll();sync.del("files",id);sync.del("ftext",id);if(blobUrl(id))fetch(blobUrl(id),{method:"DELETE"}).catch(()=>{});sync.log(`quitó «${f.name}»`);refresh();renderFiles()}
 async function aiFile(id){if(!guard(()=>aiFile(id)))return;
   const f=files[id]; if(!ftext[id])return; toast("Analizando con IA…");
   try{ f.ai=await aiCall(`Eres un asistente de ingeniería de RF para un proyecto de satélite científico en El Salvador. Del siguiente documento (sección «${f.group}»), responde en español, máximo 120 palabras: 1) síntesis relevante, 2) datos clave (frecuencias, potencias, fechas, modelos), 3) si algo contradice o complementa estas tareas del proyecto:\n${taskDigest(f.group)}\n\nDOCUMENTO «${f.name}»:\n${ftext[id].slice(0,12000)}`);

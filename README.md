@@ -51,3 +51,16 @@ sube las tareas iniciales si la sala está vacía.
 - **Nodos compartidos**: el workflow `.github/workflows/pages.yml` corre `scripts/research.mjs` cada 6 h (y en cada push), guarda `data/knowledge.json` y lo publica; la página lo carga al abrir y lo fusiona con la base de conocimiento local. Usa solo fuentes públicas (Wikipedia).
 - **Edición en vivo entre personas** requiere Firebase (`config.js` → `firebaseDbUrl`); sin él, cada navegador guarda sus tareas localmente y el conocimiento de los nodos sí se comparte vía el workflow.
 - Pruebas: pestaña **Salud** → «Ejecutar pruebas» (14 pruebas, con autorreparación de datos).
+
+## v4 · Nube para todos (Firebase) y ground station
+
+Para que **cada sesión vea lo mismo** (tareas, archivos, textos, conocimiento de los nodos) hace falta una base en la nube:
+
+1. console.firebase.google.com → Crear proyecto → **Realtime Database** → Crear base (modo de prueba).
+2. Copia la URL (`https://TU-PROYECTO-default-rtdb.firebaseio.com`) y pégala en `config.js` → `firebaseDbUrl`; haz commit.
+3. Reglas mínimas recomendadas (el equipo escribe, solo bajo la sala del proyecto):
+   `{ "rules": { "satelite-rf-2026": { ".read": true, ".write": true }, "satelite-rf-2026-files": { ".read": true, ".write": true } } }`
+   Quien tenga el enlace de la página puede leer/escribir: no publiques la URL fuera del equipo.
+4. Con eso se sincronizan tareas, archivos (original ≤ 3 MB + texto + resumen), síntesis y base de conocimiento. Cada archivo tiene 👁 (ver texto) y ⬇ (descargar original).
+
+Cambios de alcance: se quitó la estructura/CAD (otra sección) y se agregó el grupo **8 · Ground station y presupuestos** (documentación, cotizaciones, comparación, presupuesto y aprobación).
