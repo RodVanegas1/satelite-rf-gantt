@@ -184,5 +184,97 @@
   "t": 1796847826388,
   "v": 1,
   "sig": "Clasificación del servicio de la carga útil"
+ },
+ {
+  "id": "K-a99b998b",
+  "type": "research",
+  "topic": "Servicio de aficionados por satélite",
+  "title": "Televisión por satélite",
+  "text": "La televisión por satélite es un método de transmisión televisiva consistente en retransmitir mediante un satélite de comunicaciones una señal de televisión emitida desde un punto de la Tierra, de forma tal que ésta pueda llegar a otras partes del planeta. De esta forma es posible la difusión de señal televisiva a grandes extensiones de terreno, independientemente de sus condiciones orográficas, siempre que haya visión al cielo. Hay tres tipos de televisión por satélite: Recepción directa por el telespectador (DTH), recepción para las cabeceras de televisión por cable y servicios entre afiliados de televisión local.",
+  "url": "https://es.wikipedia.org/wiki/Televisi%C3%B3n_por_sat%C3%A9lite",
+  "conf": "enciclopedia",
+  "rel": "",
+  "group": "reg",
+  "tasks": [
+   "T-032"
+  ],
+  "by": "nodo Investigador (workflow)",
+  "t": 1796849788629,
+  "v": 1,
+  "sig": "Cuándo aplicaría coordinación IARU"
+ },
+ {
+  "id": "K-8db73bba",
+  "type": "research",
+  "topic": "Unión Internacional de Radioaficionados",
+  "title": "International Amateur Radio Union",
+  "text": "La Unión Internacional de Radioaficionados es una de las confederaciones internacional de asociaciones nacionales de radioaficionados fundada en 1925 que representa a los radioaficionados afiliados a las mismas ante las instancias gubernamentales internacionales, y asume por sí misma la tarea de poner orden y armonizar el uso de las bandas asignadas al servicio de radioaficionados.",
+  "url": "https://es.wikipedia.org/wiki/International_Amateur_Radio_Union",
+  "conf": "enciclopedia",
+  "rel": "",
+  "group": "reg",
+  "tasks": [
+   "T-032"
+  ],
+  "by": "nodo Investigador (workflow)",
+  "t": 1796849789205,
+  "v": 1,
+  "sig": "La IARU coordina frecuencias, no otorga licencias"
+ },
+ {
+  "id": "K-e55ef4f6",
+  "type": "research",
+  "topic": "Superintendencia General de Electricidad y Telecomunicaciones",
+  "title": "Superintendencia de Electricidad y Combustibles",
+  "text": "La Superintendencia de Electricidad y Combustibles (SEC) es un servicio público chileno, funcionalmente descentralizado, con personalidad jurídica y patrimonio propio, encargado de fiscalizar y supervigilar la adecuada operación de los servicios de electricidad, gas y combustibles líquidos. Se relaciona con la Presidencia de la República a través del Ministerio de Energía.",
+  "url": "https://es.wikipedia.org/wiki/Superintendencia_de_Electricidad_y_Combustibles",
+  "conf": "enciclopedia",
+  "rel": "",
+  "group": "reg",
+  "tasks": [
+   "T-042",
+   "T-043"
+  ],
+  "by": "nodo Investigador (workflow)",
+  "t": 1796849789811,
+  "v": 1,
+  "sig": "Autoridad nacional ante la que se tramita"
+ },
+ {
+  "id": "K-14a42b2d",
+  "type": "research",
+  "topic": "Radio definida por software",
+  "title": "Radio definida por software",
+  "text": "Radio definida por software o SDR es un sistema de radiocomunicaciones donde varios de los componentes típicamente implementados en hardware son implementados en software, utilizando un ordenador personal u otros dispositivos de computación embebidos. Aunque el concepto de SDR no es nuevo, la reciente evolución de la circuitería digital ha hecho posible desde el punto de vista práctico muchos de los procesos que tiempo atrás eran solamente posibles desde un punto de vista teórico.",
+  "url": "https://es.wikipedia.org/wiki/Radio_definida_por_software",
+  "conf": "enciclopedia",
+  "rel": "",
+  "group": "rf",
+  "tasks": [
+   "G-002"
+  ],
+  "by": "nodo Investigador (workflow)",
+  "t": 1796849790385,
+  "v": 1,
+  "sig": "Opción habitual de radio para estaciones terrenas pequeñas"
+ },
+ {
+  "id": "K-54f0965a",
+  "type": "research",
+  "topic": "Antena de seguimiento satelital",
+  "title": "Teléfono satelital",
+  "text": "Un teléfono satelital es un tipo de teléfono móvil que se conecta directamente a un satélite de telecomunicaciones. En general, los teléfonos móviles satelitales proporcionan una funcionalidad similar a la de un teléfono móvil terrestre con servicios de voz, SMS y conexión a internet de banda estrecha.",
+  "url": "https://es.wikipedia.org/wiki/Tel%C3%A9fono_satelital",
+  "conf": "enciclopedia",
+  "rel": "",
+  "group": "rf",
+  "tasks": [
+   "G-001",
+   "G-002"
+  ],
+  "by": "nodo Investigador (workflow)",
+  "t": 1796849790961,
+  "v": 1,
+  "sig": "Equipo para seguir el satélite desde la estación terrena"
  }
 ]
