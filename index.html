@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gantt RF Satélite</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#fff; --line:#e3e6eb; --ink:#1b2433; --mute:#667085; --navy:#1d3557;
+  --green:#2e8b57; --blue:#3b6ea8; --red:#c0392b; --orange:#f0a35e; --slate:#8da0c0; --grp:#f0f2f6;
+  --left:380px; --row:38px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#10141b;--panel:#171c25;--line:#2a3140;--ink:#e8ecf3;--mute:#98a2b3;--grp:#1d2330;--navy:#7aa2d6}
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 16px 8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h1{font-size:20px;margin:0 12px 0 0}
+.sub{color:var(--mute);font-size:12px;width:100%;margin-top:-4px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:auto}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{background:var(--panel);border:1px solid var(--ink);border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+button.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+button.ghost{border-color:var(--line)}
+#sync{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+#sync.live{color:#1a7f4b;border-color:#1a7f4b}
+#sync.err{color:var(--red);border-color:var(--red)}
+#who{border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:130px;background:var(--panel)}
+#wrap{margin:0 16px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:auto;height:calc(100vh - 150px);min-height:360px;position:relative}
+.row{display:flex;height:var(--row);border-bottom:1px solid var(--line);min-width:max-content}
+.row .l{position:sticky;left:0;z-index:3;width:var(--left);flex:none;background:var(--panel);border-right:3px solid var(--line);padding:0 8px;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;cursor:pointer}
+.row.g .l{background:var(--grp);font-weight:600}
+.row.g{background:var(--grp)}
+.row .l .id{color:var(--mute);font-size:12px;flex:none}
+.row .l .nm{overflow:hidden;text-overflow:ellipsis}
+.row .l .ow{margin-left:auto;color:var(--mute);font-size:11px;flex:none}
+.row:hover .l{background:color-mix(in srgb,var(--navy) 8%,var(--panel))}
+.row .t{position:relative;flex:none}
+.hd{position:sticky;top:0;z-index:5;height:44px;background:var(--panel);border-bottom:1px solid var(--line)}
+.hd .l{z-index:6;font-weight:600;cursor:default;background:var(--panel)}
+.hd .t div.tick{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);padding:14px 6px 0;color:var(--mute);font-size:12px;white-space:nowrap}
+.grid{position:absolute;top:0;bottom:0;border-left:1px solid color-mix(in srgb,var(--line) 70%,transparent);pointer-events:none}
+.bk{position:absolute;top:8px;height:22px;border-radius:4px;border:1px solid rgba(0,0,0,.25);cursor:grab;overflow:hidden;touch-action:none;user-select:none}
+.bk .fill{position:absolute;inset:0 auto 0 0;opacity:1}
+.bk .rest{position:absolute;inset:0;opacity:.28}
+.bk .h{position:absolute;top:0;bottom:0;width:7px;cursor:ew-resize}
+.bk .h.a{left:0}.bk .h.b{right:0}
+.pct{position:absolute;top:11px;font-size:11px;color:var(--mute);white-space:nowrap;pointer-events:none}
+.gb{position:absolute;top:14px;height:9px;border-radius:3px;background:var(--slate);pointer-events:none}
+.ms{position:absolute;top:10px;width:18px;height:18px;transform:rotate(45deg) scale(.8);background:var(--navy);cursor:pointer}
+.ms.mt{background:#d99a00}
+.today{position:absolute;top:0;bottom:0;border-left:2px dashed var(--ink);z-index:2;pointer-events:none;opacity:.8}
+.c-done{background:var(--green)}.c-active{background:var(--blue)}.c-risk{background:var(--red)}.c-todo{background:var(--orange)}.c-plan{background:var(--slate)}
+dialog{border:1px solid var(--line);border-radius:10px;padding:18px;width:min(520px,94vw);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog label{display:block;font-size:12px;color:var(--mute);margin:8px 0 2px}
+dialog input,dialog select,dialog textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--bg)}
+dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+dialog .act{display:flex;gap:8px;margin-top:14px}
+dialog .act .sp{flex:1}
+#log{position:fixed;right:16px;bottom:16px;width:min(360px,92vw);max-height:50vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:none;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+#log div{font-size:12px;padding:4px 0;border-bottom:1px solid var(--line)}
+#log small{color:var(--mute)}
+.leg{margin:0 16px 8px;font-size:12px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+@media print{header .bar,.leg,#log{display:none}#wrap{height:auto;overflow:visible;border:0}.row .l{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Gantt</h1>
+  <div class="bar">
+    <span id="sync">● local</span>
+    <input id="who" placeholder="Tu nombre" title="Se usa en el historial de cambios">
+    <button data-z="day">Días</button><button data-z="week" class="on">Semanas</button><button data-z="month">Meses</button><button data-z="quarter">Trimestres</button>
+    <button id="today">Hoy</button>
+    <select id="sort" title="Orden dentro de cada fase"><option value="start">Orden: inicio</option><option value="id">Orden: ID</option><option value="name">Orden: nombre</option></select>
+    <button id="addMs" class="ghost">+ Hito</button>
+    <button id="addTask" class="primary">+ Tarea</button>
+    <button id="logBtn" class="ghost">Actividad</button>
+    <button id="exp" class="ghost">⬇ JSON</button>
+    <button id="imp" class="ghost">⬆ JSON</button>
+    <button id="pdf" class="ghost">⬇ PDF</button>
+    <button id="cfg" class="ghost" title="Configurar sincronización">⚙</button>
+  </div>
+  <div class="sub" id="sub"></div>
+</header>
+<div class="leg">
+  <span><i class="c-done"></i>Completado</span><span><i class="c-active"></i>En curso</span><span><i class="c-risk"></i>Atrasado / en riesgo</span><span><i class="c-todo"></i>Pendiente</span><span><i class="c-plan"></i>Estimado (planificación)</span><span>◆ Hito · <b style="color:#d99a00">◆</b> Hito por confirmar</span><span>Arrastra una barra para moverla, sus bordes para cambiar duración; clic para editar.</span>
+</div>
+<div id="wrap"></div>
+<div id="log"></div>
+
+<dialog id="dlg"><form method="dialog" id="frm">
+  <h3 id="dtitle" style="margin:0 0 4px">Tarea</h3>
+  <label>Nombre</label><input id="f_name" required>
+  <div class="two"><div><label>Fase / grupo</label><input id="f_group" list="groups"><datalist id="groups"></datalist></div>
+  <div><label>Tipo</label><select id="f_type"><option value="task">Tarea</option><option value="ms">Hito</option><option value="mt">Hito por confirmar</option></select></div></div>
+  <div class="two"><div><label>Inicio</label><input type="date" id="f_start" required></div><div><label>Fin</label><input type="date" id="f_end" required></div></div>
+  <div class="two"><div><label>Avance (%)</label><input type="number" id="f_prog" min="0" max="100" step="5"></div>
+  <div><label>Estado</label><select id="f_status"><option value="auto">Automático</option><option value="done">Completado</option><option value="active">En curso</option><option value="risk">Atrasado / en riesgo</option><option value="todo">Pendiente</option><option value="plan">Estimado</option></select></div></div>
+  <label>Responsable</label><input id="f_owner" placeholder="Ej.: Subsistema RF / Mauricio">
+  <label>Notas / qué se sabe</label><textarea id="f_notes" rows="4"></textarea>
+  <div class="act"><button type="button" id="f_del" class="ghost" style="color:var(--red)">Eliminar</button><span class="sp"></span><button type="button" id="f_cancel" class="ghost">Cancelar</button><button type="submit" class="primary" id="f_ok">Guardar</button></div>
+</form></dialog>
+
+<dialog id="cdlg"><form method="dialog">
+  <h3 style="margin:0 0 6px">Sincronización en vivo</h3>
+  <p style="font-size:12px;color:var(--mute);margin:0 0 8px">Pega la URL de tu Firebase Realtime Database (ver README). Se guarda solo en este navegador. Para que otro miembro la use sin configurar nada, comparte el enlace con <code>?db=URL</code> o escríbela en <code>config.js</code>.</p>
+  <label>URL de Firebase (https://….firebaseio.com)</label><input id="c_url" placeholder="https://mi-proyecto-default-rtdb.firebaseio.com">
+  <div class="act"><button type="button" id="c_clear" class="ghost">Volver a modo local</button><span class="sp"></span><button type="button" id="c_cancel" class="ghost">Cancelar</button><button type="submit" class="primary" id="c_ok">Conectar</button></div>
+</form></dialog>
+<input type="file" id="file" accept="application/json" hidden>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+const CFG = Object.assign({firebaseDbUrl:"",room:"satelite-rf",projectTitle:"Gantt"}, window.GANTT_CONFIG||{});
+const DAY = 864e5;
+const d2n = s => Math.round(Date.parse(s+"T00:00:00Z")/DAY);
+const n2d = n => new Date(n*DAY).toISOString().slice(0,10);
+const now = new Date();
+const TODAY = d2n(`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`);
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- Datos iniciales (sin datos confidenciales del proveedor ni personales) ---------- */
+const T = (id,name,group,start,end,progress,status,owner,notes,type="task") => ({id,name,group,start,end,progress,status,owner,notes,type});
+const SEED = [
+ T("T-001","Guía RF y estudio regulatorio (SIGET / UIT / IARU)","0 · Base documental (completado)","2026-10-12","2026-10-21",100,"auto","Área RF","Guía de preparación, roles de SIGET, UIT e IARU. Fechas aproximadas según los archivos generados."),
+ T("T-002","Resumen de requisitos + plantilla maestra de expediente","0 · Base documental (completado)","2026-10-22","2026-10-28",100,"auto","Área RF","Plantilla con matriz de enlaces, fichas por enlace, lista de brechas y borrador de consulta formal a SIGET."),
+ T("T-003","Borrador de análisis de inscripción UIT (API vs CR, fases y plazos)","0 · Base documental (completado)","2026-10-05","2026-10-20",100,"auto","Área RF","Borrador de 25 páginas. Los plazos internos son estimaciones; los plazos UIT están marcados aparte."),
+ T("T-010","Pedir a Mauricio modelo exacto del transceptor y si UHF ya fue seleccionado","1 · Recopilación técnica","2026-12-08","2026-12-09",10,"auto","Área RF → Mauricio","Hoy solo se sabe que se mencionó UHF (400–470 MHz en el contexto del fabricante de antena). UHF es una banda amplia, no una frecuencia. Pendiente: modelo, frecuencias exactas, modulación, potencia."),
+ T("T-011","Frecuencias exactas soportadas y parámetros Tx/Rx (uplink, downlink, TT&C)","1 · Recopilación técnica","2026-12-08","2026-12-10",0,"auto","Área RF","No fijar 433/435 MHz ni otra frecuencia por costumbre: primero servicio, CNAF y Art. 5 del RR."),
+ T("T-012","Confirmar integración antena–transceptor y configuración de antena","1 · Recopilación técnica","2026-12-08","2026-12-10",0,"auto","Área RF","El rango declarado de la antena NO es una autorización de frecuencia. Pedir configuración y sintonía reales al proveedor. Respetar la confidencialidad del documento del fabricante."),
+ T("T-013","Datos orbitales preliminares (altitud, inclinación, periodo)","1 · Recopilación técnica","2026-12-08","2026-12-12",0,"auto","Integración / órbita",""),
+ T("T-014","Definir carga útil: tipo de radiación, campo EM, sensores (activo/pasivo)","1 · Recopilación técnica","2026-12-08","2026-12-14",0,"auto","Carga útil científica","Hoy: radiación 'ambas o por definir', campo EM por definir. Afecta la clasificación del servicio (SRS vs EESS)."),
+ T("M-001","Entregar planificación del área de frecuencias al equipo (pedido de Torruella)","1 · Recopilación técnica","2026-12-10","2026-12-10",0,"auto","Área RF","Pedida para miércoles/jueves de esta semana.","ms"),
+ T("M-002","Hito de agenda: selección de frecuencia UHF (si aún no está seleccionada)","1 · Recopilación técnica","2026-12-14","2026-12-14",0,"auto","Área RF + Mauricio","Indicación de Celeste: si no se ha seleccionado, marcarla como hito en la agenda. Fecha tentativa.","mt"),
+ T("T-020","Diagrama de bloques de comunicaciones: telecomando, telemetría, datos científicos","2 · Arquitectura de enlaces","2026-12-11","2026-12-14",0,"auto","Área RF + software","Definir si TC/TM/datos comparten radio y banda o usan enlaces separados."),
+ T("T-021","Matriz maestra de enlaces L-01 … L-04 (una fila por enlace)","2 · Arquitectura de enlaces","2026-12-11","2026-12-14",0,"auto","Área RF","Plantilla lista; falta llenarla con datos confirmados."),
+ T("T-022","Estación terrena: ubicación, coordenadas, radio, antena, ganancia","2 · Arquitectura de enlaces","2026-12-11","2026-12-14",0,"auto","Estación terrena",""),
+ T("T-030","Clasificar servicio radioeléctrico por enlace (SRS / EESS / operaciones espaciales)","3 · Análisis regulatorio","2026-12-15","2026-12-17",0,"auto","Área RF","El sensor mide; el transmisor envía. Se analiza por enlace."),
+ T("T-031","Contrastar bandas candidatas con CNAF y Art. 5 del RR de la UIT","3 · Análisis regulatorio","2026-12-15","2026-12-17",0,"auto","Área RF",""),
+ T("T-032","Determinar si aplica coordinación IARU (solo servicio de aficionados)","3 · Análisis regulatorio","2026-12-15","2026-12-17",0,"auto","Área RF","No se asume por defecto. La IARU no es una licencia nacional."),
+ T("T-033","Balance de enlace, EIRP y espectro (preliminar)","3 · Análisis regulatorio","2026-12-15","2026-12-18",0,"auto","Área RF",""),
+ T("T-040","Expediente técnico preliminar (plantilla maestra)","4 · Expediente y SIGET","2026-12-14","2026-12-18",15,"auto","Área RF","Estructura lista; faltan datos técnicos."),
+ T("T-041","Datos administrativos: entidad, representante, notificaciones, firma","4 · Expediente y SIGET","2026-12-09","2026-12-18",0,"auto","Dirección del proyecto","Sin esto SIGET no puede identificar al solicitante."),
+ T("T-042","Oficio de consulta a SIGET: procedimiento aplicable (F03 vs GT-DAE-3)","4 · Expediente y SIGET","2026-12-15","2026-12-18",60,"auto","Coordinación","Borrador redactado. Preguntas clave: trámite para satélite propio y estación terrena, formulario vigente, documentos, API vs coordinación, CNAF vigente."),
+ T("T-043","Envío inicial de consulta y documentación disponible a SIGET","4 · Expediente y SIGET","2026-12-21","2026-12-21",0,"auto","Coordinación","Objetivo interno de envío."),
+ T("T-044","Correcciones y complementación de anexos","4 · Expediente y SIGET","2026-12-22","2026-12-29",0,"auto","Área RF","Responder observaciones; no presentar datos supuestos como definitivos."),
+ T("M-003","Envío inicial a SIGET","4 · Expediente y SIGET","2026-12-21","2026-12-21",0,"auto","Coordinación","","ms"),
+ T("M-004","Fecha límite interna: solicitud completa (si parámetros y requisitos están confirmados)","4 · Expediente y SIGET","2026-12-30","2026-12-30",0,"auto","Coordinación","Hito interno. SIGET no está obligado a responder ni autorizar antes de esa fecha.","ms"),
+ T("T-050","Respuesta de SIGET y confirmación del procedimiento","5 · UIT (estimado 2027)","2027-01-04","2027-02-26",0,"plan","SIGET","Estimación de planificación; no es un plazo oficial."),
+ T("T-051","Decidir API vs CR (Art. 5, Art. 9, Apéndice 4)","5 · UIT (estimado 2027)","2027-01-11","2027-02-26",0,"plan","SIGET + Área RF","Depende de banda, servicio y notas del RR."),
+ T("T-052","Preparar filing electrónico UIT (SpaceCap / GIMS) si SIGET lo confirma","5 · UIT (estimado 2027)","2027-03-01","2027-04-30",0,"plan","SIGET + Área RF","Estimación de planificación; confirmar formatos vigentes."),
+].map((t,i)=>({...t,order:i}));
+
+/* ---------- Estado ---------- */
+let tasks = {};            // id -> tarea
+let zoom = "week";
+let collapsed = {};
+let dragging = false, pendingRemote = false;
+const LS = k => "gantt."+CFG.room+"."+k;
+const who = () => ($("#who").value.trim() || "Anónimo");
+
+function load(){
+  try{ tasks = JSON.parse(localStorage.getItem(LS("tasks"))||"null") || null }catch{ tasks=null }
+  if(!tasks){ tasks={}; SEED.forEach(t=>tasks[t.id]=t); save(); }
+  try{ collapsed = JSON.parse(localStorage.getItem(LS("collapsed"))||"{}") }catch{}
+  $("#who").value = localStorage.getItem("gantt.who")||"";
+}
+const save = () => localStorage.setItem(LS("tasks"), JSON.stringify(tasks));
+
+/* ---------- Sincronización (Firebase Realtime Database vía REST + SSE) ---------- */
+const sync = {
+  base:null, es:null,
+  url(){ return (localStorage.getItem("gantt.db")||CFG.firebaseDbUrl||"").replace(/\/+$/,"") },
+  setStatus(txt,cls){ const e=$("#sync"); e.textContent=txt; e.className=cls||"" },
+  async start(){
+    const u=this.url(); if(!u){ this.setStatus("● modo local"); return }
+    this.base = `${u}/${encodeURIComponent(CFG.room)}`;
+    try{
+      await this.pull(true);
+      if(this.es) this.es.close();
+      this.es = new EventSource(`${this.base}/tasks.json`);
+      const h=()=>{ clearTimeout(this._t); this._t=setTimeout(()=>this.pull(),150) };
+      this.es.addEventListener("put",h); this.es.addEventListener("patch",h);
+      this.es.onerror=()=>this.setStatus("● reconectando…","err");
+      this.es.onopen=()=>this.setStatus("● en vivo","live");
+      this.setStatus("● en vivo","live");
+    }catch(e){ this.setStatus("● sin conexión (local)","err"); console.warn(e) }
+  },
+  async pull(first){
+    if(!this.base) return;
+    if(dragging){ pendingRemote=true; return }
+    const r = await fetch(`${this.base}/tasks.json`); if(!r.ok) throw new Error("HTTP "+r.status);
+    const data = await r.json();
+    if(!data){                       // sala vacía: subir lo que hay localmente (semilla)
+      if(first){ await Promise.all(Object.values(tasks).map(t=>this.push(t))) }
+      return;
+    }
+    tasks = data; save(); render();
+    this.logPull();
+  },
+  async push(t){ if(!this.base) return; await fetch(`${this.base}/tasks/${encodeURIComponent(t.id)}.json`,{method:"PUT",body:JSON.stringify(t)}).catch(()=>this.setStatus("● error al guardar","err")) },
+  async del(id){ if(!this.base) return; await fetch(`${this.base}/tasks/${encodeURIComponent(id)}.json`,{method:"DELETE"}).catch(()=>{}) },
+  async logAdd(msg){
+    const e={t:Date.now(),by:who(),msg};
+    localLog.push(e); localStorage.setItem(LS("log"),JSON.stringify(localLog.slice(-60))); renderLog();
+    if(this.base) fetch(`${this.base}/log.json`,{method:"POST",body:JSON.stringify(e)}).catch(()=>{});
+  },
+  async logPull(){
+    if(!this.base) return;
+    try{
+      const r=await fetch(`${this.base}/log.json?orderBy=%22%24key%22&limitToLast=40`); const d=await r.json();
+      if(d){ localLog=Object.values(d).sort((a,b)=>a.t-b.t); renderLog(); }
+    }catch{}
+  }
+};
+let localLog = []; try{ localLog = JSON.parse(localStorage.getItem(LS("log"))||"[]") }catch{}
+function renderLog(){
+  $("#log").innerHTML = (localLog.length? localLog.slice().reverse().map(e=>`<div><b>${esc(e.by)}</b> ${esc(e.msg)}<br><small>${new Date(e.t).toLocaleString("es-SV")}</small></div>`).join("") : "<div>Sin cambios registrados todavía.</div>");
+}
+
+/* ---------- Utilidades de tarea ---------- */
+const isMs = t => t.type==="ms"||t.type==="mt";
+function eff(t){
+  if(t.status && t.status!=="auto") return t.status;
+  if(+t.progress>=100) return "done";
+  if(d2n(t.end)<TODAY) return "risk";
+  if(+t.progress>0 || (d2n(t.start)<=TODAY && TODAY<=d2n(t.end))) return "active";
+  return "todo";
+}
+const cls = s => "c-"+s;
+
+/* ---------- Escala ---------- */
+const PX = {day:38, week:16, month:4.2, quarter:1.4};
+function range(){
+  const L=Object.values(tasks); if(!L.length) return [TODAY-10,TODAY+60];
+  let a=Math.min(...L.map(t=>d2n(t.start))), b=Math.max(...L.map(t=>d2n(t.end)));
+  a=Math.min(a,TODAY)-10; b=Math.max(b,TODAY)+25; return [a,b];
+}
+function ticks(a,b){
+  const out=[]; const D=new Date(a*DAY);
+  if(zoom==="day"){ for(let n=a;n<=b;n++){ const d=new Date(n*DAY); out.push([n, d.getUTCDate()===1||n===a? d.toLocaleDateString("es",{day:"numeric",month:"short",timeZone:"UTC"}) : String(d.getUTCDate())]) } }
+  else if(zoom==="week"){ let n=a-((new Date(a*DAY).getUTCDay()+6)%7); for(;n<=b;n+=7){ out.push([n,new Date(n*DAY).toLocaleDateString("es",{day:"numeric",month:"short",timeZone:"UTC"})]) } }
+  else{
+    let y=D.getUTCFullYear(), m=D.getUTCMonth(); const step=zoom==="quarter"?3:1; if(zoom==="quarter") m=Math.floor(m/3)*3;
+    for(;;){ const n=Math.round(Date.UTC(y,m,1)/DAY); if(n>b) break; const d=new Date(n*DAY);
+      out.push([n, zoom==="quarter"? `T${Math.floor(m/3)+1} '${String(y).slice(2)}` : d.toLocaleDateString("es",{month:"short",year:"2-digit",timeZone:"UTC"})]);
+      m+=step; if(m>11){m-=12;y++} }
+  }
+  return out;
+}
+
+/* ---------- Render ---------- */
+function ordered(){
+  const sortBy=$("#sort").value, groups={};
+  Object.values(tasks).forEach(t=>{ (groups[t.group||"Sin fase"] ||= []).push(t) });
+  const cmp = { start:(a,b)=>d2n(a.start)-d2n(b.start)||a.order-b.order, id:(a,b)=>a.id.localeCompare(b.id), name:(a,b)=>a.name.localeCompare(b.name) }[sortBy];
+  return Object.keys(groups).sort().map(g=>({g, list:groups[g].sort(cmp)}));
+}
+function render(){
+  const [a,b]=range(), px=PX[zoom], W=Math.ceil((b-a+1)*px), X=n=>(n-a)*px;
+  const tk=ticks(a,b);
+  let h=`<div class="row hd"><div class="l">Tarea</div><div class="t" style="width:${W}px">${tk.map(([n,l])=>`<div class="tick" style="left:${X(n)}px">${esc(l)}</div>`).join("")}</div></div>`;
+  const grid = tk.map(([n])=>`<div class="grid" style="left:${X(n)}px"></div>`).join("") + `<div class="today" style="left:${X(TODAY)}px" title="Hoy"></div>`;
+  let total=0;
+  ordered().forEach(({g,list})=>{
+    const s=Math.min(...list.map(t=>d2n(t.start))), e=Math.max(...list.map(t=>d2n(t.end)));
+    const work=list.filter(t=>!isMs(t)); const dur=work.reduce((x,t)=>x+(d2n(t.end)-d2n(t.start)+1),0)||1;
+    const pr=Math.round(work.reduce((x,t)=>x+(+t.progress||0)*(d2n(t.end)-d2n(t.start)+1),0)/dur);
+    const open=!collapsed[g];
+    h+=`<div class="row g"><div class="l" data-g="${esc(g)}"><span>${open?"▾":"▸"}</span><span class="nm">${esc(g)}</span><span class="ow">${list.length} · ${pr}%</span></div><div class="t" style="width:${W}px">${grid}<div class="gb" style="left:${X(s)}px;width:${(e-s+1)*px}px"></div></div></div>`;
+    if(open) list.forEach(t=>{ total++; h+=taskRow(t,a,px,W,grid) });
+  });
+  $("#wrap").dataset.a=a;
+  const sc=$("#wrap"), sl=sc.scrollLeft, st=sc.scrollTop;
+  sc.innerHTML=h; sc.scrollLeft=sl; sc.scrollTop=st;
+  $("#groups").innerHTML=[...new Set(Object.values(tasks).map(t=>t.group))].map(g=>`<option value="${esc(g)}">`).join("");
+  $("#sub").textContent=`${Object.keys(tasks).length} elementos · hoy ${n2d(TODAY)} · ${sync.url()? "edición en vivo activada":"modo local: configura ⚙ para edición en vivo"}`;
+}
+function taskRow(t,a,px,W,grid){
+  const s=d2n(t.start), e=d2n(t.end), x=(s-a)*px, st=eff(t);
+  let bar;
+  if(isMs(t)) bar=`<div class="ms ${t.type==="mt"?"mt":""}" data-id="${esc(t.id)}" style="left:${x+px/2-9}px" title="${esc(t.name)} · ${t.start}"></div>`;
+  else{ const w=Math.max((e-s+1)*px,6), p=Math.max(0,Math.min(100,+t.progress||0));
+    bar=`<div class="bk" data-id="${esc(t.id)}" style="left:${x}px;width:${w}px" title="${esc(t.name)}\n${t.start} → ${t.end}"><div class="rest ${cls(st)}"></div><div class="fill ${cls(st)}" style="width:${p}%"></div><div class="h a"></div><div class="h b"></div></div><div class="pct" style="left:${x+w+6}px">${p}%</div>`; }
+  return `<div class="row"><div class="l" data-id="${esc(t.id)}"><span class="id">${esc(t.id)}</span><span class="nm">${isMs(t)?"◆ ":""}${esc(t.name)}</span><span class="ow">${esc(t.owner||"")}</span></div><div class="t" style="width:${W}px">${grid}${bar}</div></div>`;
+}
+
+/* ---------- Interacción: arrastrar / redimensionar ---------- */
+let drag=null;
+$("#wrap").addEventListener("pointerdown",ev=>{
+  const bar=ev.target.closest(".bk"); if(!bar) return;
+  const t=tasks[bar.dataset.id]; const mode=ev.target.classList.contains("a")?"l":ev.target.classList.contains("b")?"r":"m";
+  drag={t,bar,mode,x0:ev.clientX,s:d2n(t.start),e:d2n(t.end),moved:false}; dragging=true; bar.setPointerCapture(ev.pointerId);
+});
+$("#wrap").addEventListener("pointermove",ev=>{
+  if(!drag) return; const dd=Math.round((ev.clientX-drag.x0)/PX[zoom]); if(dd!==0) drag.moved=true; if(!drag.moved) return;
+  let s=drag.s,e=drag.e; if(drag.mode==="m"){s+=dd;e+=dd} else if(drag.mode==="l") s=Math.min(s+dd,e); else e=Math.max(e+dd,s);
+  drag.ns=s; drag.ne=e; const a=+$("#wrap").dataset.a;
+  drag.bar.style.left=(s-a)*PX[zoom]+"px"; drag.bar.style.width=Math.max((e-s+1)*PX[zoom],6)+"px";
+});
+$("#wrap").addEventListener("pointerup",ev=>{
+  if(!drag) return; const d=drag; drag=null; dragging=false;
+  if(d.moved && d.ns!=null){ d.t.start=n2d(d.ns); d.t.end=n2d(d.ne); commit(d.t,`movió "${d.t.name}" a ${d.t.start} → ${d.t.end}`); }
+  else if(!d.moved) openDlg(d.t.id);
+  if(pendingRemote){ pendingRemote=false; sync.pull() }
+});
+$("#wrap").addEventListener("click",ev=>{
+  const g=ev.target.closest("[data-g]"); if(g){ collapsed[g.dataset.g]=!collapsed[g.dataset.g]; localStorage.setItem(LS("collapsed"),JSON.stringify(collapsed)); render(); return }
+  const ms=ev.target.closest(".ms"); if(ms){ openDlg(ms.dataset.id); return }
+  const l=ev.target.closest(".l[data-id]"); if(l) openDlg(l.dataset.id);
+});
+function commit(t,msg){ t.upd=Date.now(); t.by=who(); tasks[t.id]=t; save(); render(); sync.push(t); if(msg) sync.logAdd(msg) }
+
+/* ---------- Diálogo de edición ---------- */
+let editing=null;
+function openDlg(id,preset){
+  const t = id? tasks[id] : preset; editing = id? t : null;
+  $("#dtitle").textContent = id? `${t.id}` : (isMs(t)?"Nuevo hito":"Nueva tarea");
+  $("#f_name").value=t.name||""; $("#f_group").value=t.group||""; $("#f_type").value=t.type||"task";
+  $("#f_start").value=t.start; $("#f_end").value=t.end; $("#f_prog").value=t.progress||0; $("#f_status").value=t.status||"auto";
+  $("#f_owner").value=t.owner||""; $("#f_notes").value=t.notes||""; $("#f_del").style.display=id?"":"none"; $("#dlg").dataset.pre=id?"":JSON.stringify(preset);
+  $("#dlg").showModal();
+}
+$("#f_cancel").onclick=()=>$("#dlg").close();
+$("#frm").addEventListener("submit",ev=>{
+  const type=$("#f_type").value; let s=$("#f_start").value, e=$("#f_end").value; if(isMs({type})) e=s; if(e<s) e=s;
+  const base = editing || JSON.parse($("#dlg").dataset.pre);
+  const t = Object.assign({},base,{name:$("#f_name").value.trim(),group:$("#f_group").value.trim()||"Sin fase",type,start:s,end:e,progress:Math.max(0,Math.min(100,+$("#f_prog").value||0)),status:$("#f_status").value,owner:$("#f_owner").value.trim(),notes:$("#f_notes").value});
+  commit(t, editing? `editó "${t.name}"` : `creó "${t.name}"`);
+});
+$("#f_del").onclick=()=>{ if(editing && confirm(`¿Eliminar "${editing.name}"?`)){ delete tasks[editing.id]; save(); render(); sync.del(editing.id); sync.logAdd(`eliminó "${editing.name}"`); $("#dlg").close(); } };
+function newId(p){ let n=1; while(tasks[`${p}-${String(n).padStart(3,"0")}`]) n++; return `${p}-${String(n).padStart(3,"0")}` }
+$("#addTask").onclick=()=>openDlg(null,{id:newId("T"),name:"",group:Object.values(tasks)[0]?.group||"",type:"task",start:n2d(TODAY),end:n2d(TODAY+3),progress:0,status:"auto",owner:"",notes:"",order:Date.now()});
+$("#addMs").onclick=()=>openDlg(null,{id:newId("M"),name:"",group:Object.values(tasks)[0]?.group||"",type:"ms",start:n2d(TODAY+7),end:n2d(TODAY+7),progress:0,status:"auto",owner:"",notes:"",order:Date.now()});
+
+/* ---------- Barra superior ---------- */
+document.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{ zoom=b.dataset.z; document.querySelectorAll("[data-z]").forEach(x=>x.classList.toggle("on",x===b)); render(); goToday() });
+function goToday(){ const w=$("#wrap"); const a=+w.dataset.a; w.scrollLeft=Math.max(0,(TODAY-a)*PX[zoom]-w.clientWidth/2+190) }
+$("#today").onclick=goToday;
+$("#sort").onchange=render;
+$("#who").onchange=()=>localStorage.setItem("gantt.who",$("#who").value.trim());
+$("#logBtn").onclick=()=>{ const l=$("#log"); l.style.display=l.style.display==="block"?"none":"block"; renderLog(); sync.logPull() };
+$("#pdf").onclick=()=>window.print();
+$("#exp").onclick=()=>{ const blob=new Blob([JSON.stringify({room:CFG.room,exported:new Date().toISOString(),tasks:Object.values(tasks)},null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`gantt-${n2d(TODAY)}.json`; a.click() };
+$("#imp").onclick=()=>$("#file").click();
+$("#file").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const d=JSON.parse(await f.text()); const L=Array.isArray(d)?d:d.tasks; if(!Array.isArray(L)) throw 0;
+  if(!confirm(`Importar ${L.length} elementos? Se reemplazarán los actuales.`)) return;
+  Object.keys(tasks).forEach(id=>sync.del(id)); tasks={}; L.forEach((t,i)=>{ t.order??=i; tasks[t.id]=t }); save(); render(); Object.values(tasks).forEach(t=>sync.push(t)); sync.logAdd(`importó ${L.length} elementos`);
+ }catch{ alert("Archivo JSON no válido.") } e.target.value="" };
+$("#cfg").onclick=()=>{ $("#c_url").value=localStorage.getItem("gantt.db")||CFG.firebaseDbUrl||""; $("#cdlg").showModal() };
+$("#c_cancel").onclick=()=>$("#cdlg").close();
+$("#c_clear").onclick=()=>{ localStorage.removeItem("gantt.db"); $("#cdlg").close(); location.reload() };
+$("#cdlg form").addEventListener("submit",()=>{ const u=$("#c_url").value.trim(); if(/^https:\/\/.+/.test(u)) localStorage.setItem("gantt.db",u); setTimeout(()=>location.reload(),50) });
+
+/* ---------- Arranque ---------- */
+(function(){
+  const q=new URLSearchParams(location.search).get("db"); if(q && /^https:\/\/[\w.-]+/.test(q)){ localStorage.setItem("gantt.db",q); history.replaceState(null,"",location.pathname) }
+  $("#title").textContent = CFG.projectTitle; document.title = CFG.projectTitle+" · Gantt";
+  load(); render(); setTimeout(goToday,0); renderLog(); sync.start();
+})();
+</script>
+</body>
+</html>
