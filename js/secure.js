@@ -21,7 +21,7 @@ const sec={key:null,migrate:false,plainSeen:0,
    $("#sk_new").onclick=()=>{ const p=this.genPass(); const o=$("#sk_out"); o.style.display="block"; o.innerHTML=`Clave generada (se muestra UNA vez, guárdala y compártela solo con el equipo por un canal privado):<br><b style="font-size:15px;user-select:all">${esc(p)}</b><br><button class="mini primary" id="sk_use" style="margin-top:6px">La guardé, usar esta clave</button>`; $("#sk_use").onclick=()=>done(p) };
    $("#sk_skip").onclick=()=>done(null) }) },
  /* devuelve true si la nube quedó lista para usarse */
- async ready(base){
+ async ready(root){ const base=`${root}/${encodeURIComponent(CFG.room)}`;
   if(!window.crypto||!crypto.subtle){ sync.st("● este navegador no permite cifrar","err"); return false }
   let pass=localStorage.getItem("gantt.key"); if(!pass){ pass=await this.ask(); if(!pass)return false }
   for(let tries=0;tries<3;tries++){
