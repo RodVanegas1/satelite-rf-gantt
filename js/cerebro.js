@@ -2,10 +2,10 @@
 const KB_NODE={research:"inv",synthesis:"sint",progress:"plan",fundamental:"reg",analysis:"rf",ia:"inv"};
 const LINKS=[["inv","sint"],["inv","reg"],["reg","rf"],["rf","doc"],["sint","doc"],["doc","plan"],["red","doc"],["red","plan"],["coh","plan"],["ped","plan"],["ped","doc"],["frec","reg"],["frec","rf"],["mem","inv"],["mem","sint"],["mem","coh"]];
 function nodeData(id){ const N=NODES.find(n=>n.id===id), out=[]; const ev=(window._evid&&window._evid.length?window._evid:learnLog);
-  ev.filter(e=>e.node===id).slice(0,40).forEach(e=>out.push({k:"ev",t:e.t,txt:e.msg}));
-  Object.values(kb).forEach(k=>{ const n=(k.by&&NODES.find(x=>k.by.toLowerCase().includes(x.name.toLowerCase())))?.id||KB_NODE[k.type]; if(n===id)out.push({k:"kb",t:k.t||0,txt:(k.title||k.topic||"")}) });
-  Object.values(files).forEach(f=>{ if(f.by&&N&&f.by.toLowerCase().includes(N.name.toLowerCase()))out.push({k:"doc",t:f.upd||f.added||0,txt:f.name}) });
-  if(id==="red")Object.entries(forms).forEach(([k,v])=>out.push({k:"form",t:v.t||0,txt:"Campo "+k+": "+clip(String(v.v),50)}));
+  ev.filter(e=>e.node===id).slice(0,40).forEach(e=>out.push({k:"ev",t:e.t,txt:e.msg,ref:{cat:"act",id:e.t+"_"+0}}));
+  Object.values(kb).forEach(k=>{ const n=(k.by&&NODES.find(x=>k.by.toLowerCase().includes(x.name.toLowerCase())))?.id||KB_NODE[k.type]; if(n===id)out.push({k:"kb",t:k.t||0,txt:(k.title||k.topic||""),ref:{cat:"kb",id:k.id}}) });
+  Object.values(files).forEach(f=>{ if(f.by&&N&&f.by.toLowerCase().includes(N.name.toLowerCase()))out.push({k:"doc",t:f.upd||f.added||0,txt:f.name,ref:{cat:"docs",id:f.id}}) });
+  if(id==="red")Object.entries(forms).forEach(([k,v])=>out.push({k:"form",t:v.t||0,txt:"Campo "+k+": "+clip(String(v.v),50),ref:{cat:"f03",id:k}}));
   return out.sort((a,b)=>b.t-a.t).slice(0,90) }
 function seedRand(s){ let h=2166136261; for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619); return ()=>{ h=Math.imul(h^(h>>>15),2246822507); h=Math.imul(h^(h>>>13),3266489909); h^=h>>>16; return (h>>>0)/4294967296 } }
 function brainPath(ctx,W,H){ const cx=W/2, cy=H*.46, rx=W*.34, ry=H*.34; ctx.beginPath();
@@ -33,6 +33,7 @@ function drawUnified(ctx,W,H,tm){ ctx.fillStyle="#070b16"; ctx.fillRect(0,0,W,H)
   NODES.forEach(n=>{ const p=pos[n.id], a=act[n.id]||0, r=16+Math.min(14,a/4), w=ns[n.id].status==="work"; ctx.save(); ctx.shadowColor=w?"#22d3ee":"#6366f1"; ctx.shadowBlur=w?26:10; ctx.fillStyle="#0e1527"; ctx.strokeStyle=w?"#22d3ee":"#6366f1"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(p.x,p.y,r,0,7); ctx.fill(); ctx.stroke(); ctx.restore(); ctx.font="16px sans-serif"; ctx.textAlign="center"; ctx.fillStyle="#fff"; ctx.fillText(n.icon,p.x,p.y+6); ctx.font="11px sans-serif"; ctx.fillStyle="#cbd5e1"; ctx.fillText(n.name+" · "+a,p.x,p.y+r+14) }) }
 function cerebroStart(cv,mode,id){ cancelAnimationFrame(_cb.raf); _cb.cv=cv; _cb.mode=mode; _cb.hover=-1; if(mode==="nodo")cerebroBuild(id);
   const ctx=cv.getContext("2d"), W=cv.width,H=cv.height, tip=cv.parentNode.querySelector(".cbtip");
+  cv.style.cursor="pointer"; cv.onclick=()=>{ const p=_cb.pts[_cb.hover]; if(p&&p.d&&p.d.ref)exOpen(p.d.ref.cat,p.d.ref.id); else if(p&&p.core)exOpen("nodos",id) };
   cv.onmousemove=e=>{ if(mode!=="nodo")return; const r=cv.getBoundingClientRect(), x=(e.clientX-r.left)*W/r.width, y=(e.clientY-r.top)*H/r.height; let b=-1,bd=170; _cb.pts.forEach((p,i)=>{ const d=(p.x-x)**2+(p.y-y)**2; if(d<bd){bd=d;b=i} }); _cb.hover=b; if(tip)tip.textContent=b>=0?(_cb.pts[b].d?ago(_cb.pts[b].d.t)+" · ":"")+_cb.pts[b].txt:"Pasa el cursor sobre una neurona" };
   const loop=t=>{ if(!document.body.contains(cv))return; if(mode==="nodo"){ const d=nodeData(id); if(d.length+":"+(d[0]?d[0].t:0)!==_cb.sig)cerebroBuild(id); drawBrain(ctx,W,H,t,ns[id].status==="work") } else drawUnified(ctx,W,H,t); _cb.raf=requestAnimationFrame(loop) }; loop(0) }
 function cerebroHtml(id,mode){ const d=nodeData(id), cnt={ev:0,kb:0,doc:0,form:0}; d.forEach(x=>cnt[x.k]++);
