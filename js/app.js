@@ -134,19 +134,20 @@ const sync={base:null,es:null,
  async start(){
   const u=this.url(); if(!u){this.st("● modo local");return}
   this.base=`${u}/${encodeURIComponent(CFG.room)}`;
-  try{ await this.pull(true);
+  if(!(await sec.ready(u))){ this.base=null; this.st("● nube sin clave (modo local)","err"); return }
+  try{ await this.pull(true); if(sec.migrate||sec.plainSeen)await secMigrate();
    if(this.es)this.es.close(); this.es=new EventSource(`${this.base}.json`);
    const h=ev=>{ let p=""; try{p=JSON.parse(ev.data).path||""}catch{}
-     if(p.startsWith("/kb")||p.startsWith("/log")){ clearTimeout(this._tk); this._tk=setTimeout(()=>this.pullLight().catch(()=>{}),800) }   /* el conocimiento y el historial no repintan todo el Gantt */
+     if(p.startsWith("/presence")){ clearTimeout(this._tp); this._tp=setTimeout(()=>pullPresence(),600) } else if(p.startsWith("/kb")||p.startsWith("/log")){ clearTimeout(this._tk); this._tk=setTimeout(()=>this.pullLight().catch(()=>{}),800) }   /* el conocimiento y el historial no repintan todo el Gantt */
      else{ clearTimeout(this._t); this._t=setTimeout(()=>this.pull().catch(()=>{}),200) } };
    this.es.addEventListener("put",h);this.es.addEventListener("patch",h);
    this.es.onerror=()=>this.st("● reconectando…","err");this.es.onopen=()=>this.st("● en vivo","live"); this.st("● en vivo","live");
   }catch(e){this.st("● sin conexión (local)","err");console.warn(e)}},
  async pull(first){
   if(!this.base)return; if(dragging){pendingRemote=true;return}
-  const r=await fetch(`${this.base}.json`); if(!r.ok)throw new Error("HTTP "+r.status); const d=await r.json();
+  const r=await fetch(`${this.base}.json`); if(!r.ok)throw new Error("HTTP "+r.status); let d=await sec.room(await r.json()); if(d&&d._fails){ this.st("● "+d._fails+" dato(s) no se pudieron descifrar","err") }
   if(!d||!d.tasks){ if(first){ await Promise.all(Object.values(tasks).map(t=>this.put("tasks",t.id,t))); await Promise.all(Object.values(files).map(f=>this.put("files",f.id,f))); await Promise.all(Object.values(kb).map(k=>this.put("kb",k.id,k))); await Promise.all(Object.keys(ftext).map(i=>this.put("ftext",i,ftext[i]))); } return }
-  tasks=d.tasks; files=d.files||{}; syn=d.syn||{}; if(typeof fmMerge==="function")fmMerge(d.forms); ftext=Object.assign({},d.ftext||{}); lsSet("ftext",ftext);
+  tasks=d.tasks; files=d.files||{}; syn=d.syn||{}; if(typeof fmMerge==="function")fmMerge(d.forms); if(typeof qMerge==="function")qMerge(d.queue); if(typeof presence!=="undefined"&&d.presence)presence=d.presence; ftext=Object.assign({},d.ftext||{}); lsSet("ftext",ftext);
   {const loc=kb; kb=d.kb||{}; for(const id in loc){ if(!kb[id]){kb[id]=loc[id]; this.put("kb",id,loc[id])} } lsSet("kb",kb)}
   if(d.log) localLog=Object.values(d.log).sort((a,b)=>a.t-b.t).slice(-60);
   const m=migrate(); m.forEach(t=>this.put("tasks",t.id,t)); seedMigrate().forEach(t=>this.put("tasks",t.id,t));
@@ -157,13 +158,13 @@ const sync={base:null,es:null,
  async pullLight(){
   if(!this.base||dragging)return;
   const [rk,rl]=await Promise.all([fetch(`${this.base}/kb.json`),fetch(`${this.base}/log.json?orderBy=%22%24key%22&limitToLast=60`)]);
-  if(rk.ok){ const d=await rk.json(); if(d&&typeof d==="object"){ let ch=false; for(const [id,e] of Object.entries(d)){ if(!e||typeof e.text!=="string")continue; if(!kb[id]||(+e.t||0)>(+kb[id].t||0)){ kb[id]=e; ch=true } } if(ch)lsSet("kb",kb) } }
-  if(rl.ok){ const d=await rl.json(); if(d&&typeof d==="object"){ localLog=Object.values(d).filter(x=>x&&x.t).sort((a,b)=>a.t-b.t).slice(-60); lsSet("log",localLog) } }
+  if(rk.ok){ const d=(await sec.room({kb:await rk.json()})).kb; if(d&&typeof d==="object"){ let ch=false; for(const [id,e] of Object.entries(d)){ if(!e||typeof e.text!=="string")continue; if(!kb[id]||(+e.t||0)>(+kb[id].t||0)){ kb[id]=e; ch=true } } if(ch)lsSet("kb",kb) } }
+  if(rl.ok){ const d=(await sec.room({log:await rl.json()})).log; if(d&&typeof d==="object"){ localLog=Object.values(d).filter(x=>x&&x.t).sort((a,b)=>a.t-b.t).slice(-60); lsSet("log",localLog) } }
   renderLog(); if(typeof renderExtra==="function")renderExtra();
  },
- async put(kind,id,obj){ if(!this.base)return; await fetch(`${this.base}/${kind}/${encodeURIComponent(id)}.json`,{method:"PUT",body:JSON.stringify(obj)}).catch(()=>this.st("● error al guardar","err")) },
+ async put(kind,id,obj){ if(!this.base)return; await fetch(`${this.base}/${kind}/${encodeURIComponent(id)}.json`,{method:"PUT",body:JSON.stringify(await sec.enc(obj))}).catch(()=>this.st("● error al guardar","err")) },
  async del(kind,id){ if(!this.base)return; await fetch(`${this.base}/${kind}/${encodeURIComponent(id)}.json`,{method:"DELETE"}).catch(()=>{}) },
- log(msg,by){ const e={t:Date.now(),by:by||who()||"sistema",msg}; localLog.push(e); localLog=localLog.slice(-60); lsSet("log",localLog); renderLog(); if(this.base)fetch(`${this.base}/log.json`,{method:"POST",body:JSON.stringify(e)}).catch(()=>{}) }
+ log(msg,by){ const e={t:Date.now(),by:by||who()||"sistema",msg}; localLog.push(e); localLog=localLog.slice(-60); lsSet("log",localLog); renderLog(); if(this.base)sec.enc(e).then(x=>fetch(`${this.base}/log.json`,{method:"POST",body:JSON.stringify(x)})).catch(()=>{}) }
 };
 
 /* ============ MOTOR DE COHERENCIA ============ */
@@ -283,7 +284,7 @@ function matchFilter(t){
   const q=$("#q").value.trim().toLowerCase(), f=$("#flt").value;
   if(q&&!(`${t.id} ${t.name} ${t.group} ${t.owner||""}`.toLowerCase().includes(q)))return false;
   const s=eff(t); if(f==="late")return s==="risk"; if(f==="active")return s==="active"; if(f==="todo")return s==="todo"; if(f==="done")return s==="done";
-  if(f==="mine"){const w=who().toLowerCase(); return !!w&&(t.owner||"").toLowerCase().includes(w)} return true}
+  if(f==="area")return t.start<="2027-07-31"; if(f==="mine"){const w=who().toLowerCase(); return !!w&&(t.owner||"").toLowerCase().includes(w)} return true}
 function ordered(){const by=$("#sort").value,G={};Object.values(tasks).forEach(t=>(G[t.group||"Sin fase"]||=[]).push(t));
   const cmp={start:(a,b)=>d2n(a.start)-d2n(b.start)||a.order-b.order,id:(a,b)=>a.id.localeCompare(b.id),name:(a,b)=>a.name.localeCompare(b.name)}[by];
   return Object.keys(G).sort().map(g=>({g,all:G[g],list:G[g].filter(matchFilter).sort(cmp)}))}
@@ -329,7 +330,7 @@ function drawArrows(){
 }
 
 /* ============ PANELES ============ */
-function projectProgress(){const w=Object.values(tasks).filter(t=>!isMs(t)),d=w.reduce((x,t)=>x+(d2n(t.end)-d2n(t.start)+1),0)||1;return Math.round(w.reduce((x,t)=>x+prog(t)*(d2n(t.end)-d2n(t.start)+1),0)/d)}
+function projectProgress(){const area=$("#flt")&&$("#flt").value==="area",w=Object.values(tasks).filter(t=>!isMs(t)&&(!area||t.start<="2027-07-31")),d=w.reduce((x,t)=>x+(d2n(t.end)-d2n(t.start)+1),0)||1;return Math.round(w.reduce((x,t)=>x+prog(t)*(d2n(t.end)-d2n(t.start)+1),0)/d)}
 function renderKpis(al){
   const pg=projectProgress(), nx=Object.values(tasks).filter(t=>isMs(t)&&prog(t)<100&&d2n(t.start)>=TODAY).sort((a,b)=>d2n(a.start)-d2n(b.start))[0];
   const er=al.filter(a=>a.sev==="err").length,wa=al.filter(a=>a.sev==="warn").length,nf=Object.keys(files).length;
@@ -370,18 +371,18 @@ function renderFiles(){
   const F=Object.values(files).filter(f=>ALL||f.group===curSection).sort((a,b)=>(b.upd||b.added)-(a.upd||a.added)), facts=mergeFacts(F), key=slug(curSection), sy=ALL?null:syn[key], hasKey=!!localStorage.getItem("gantt.aikey");
   const gt=Object.values(tasks).filter(t=>ALL||t.group===curSection), pr=gt.length?Math.round(gt.filter(t=>!isMs(t)).reduce((x,t)=>x+prog(t),0)/Math.max(1,gt.filter(t=>!isMs(t)).length)):0, late=gt.filter(t=>eff(t)==="risk").length;
   const chips=(arr,c)=>arr.length?`<div class="chips">${arr.map(x=>`<span class="chip ${c}">${esc(x)}</span>`).join("")}</div>`:"";
-  $("#p-fi").innerHTML=`<h4>Vista</h4><select id="sec" style="width:100%"><option value="*" ${ALL?"selected":""}>📚 Todos los documentos (vista general)</option>${G.map(g=>`<option ${g===curSection?"selected":""}>${esc(g)}</option>`).join("")}</select>
+  $("#p-fi").innerHTML=`<div id="live_box">${typeof liveHtml==="function"?liveHtml():""}</div><h4>Vista</h4><select id="sec" style="width:100%"><option value="*" ${ALL?"selected":""}>📚 Todos los documentos (vista general)</option>${G.map(g=>`<option ${g===curSection?"selected":""}>${esc(g)}</option>`).join("")}</select>
   <h4>Cargar archivos (se clasifican solos)</h4><div class="drop" id="drop">📎 Arrastra archivos (aquí o a cualquier parte de la página)<br><small>Se clasifican solos por sección · PDF · DOCX · XLSX · CSV · TXT · MD · JSON (máx. 15 MB)</small></div><div style="margin-top:6px"><button class="mini primary" id="bundleBtn">📦 Descargar paquete de documentos</button></div>
   <p class="note">Con sincronización en la nube, el archivo (≤ 3 MB), su texto y su resumen quedan disponibles para todo el equipo en su propia sesión.</p>
   <h4>${ALL?"Síntesis general":"Síntesis de la sección"}</h4><div class="syn">${esc(`${gt.length} elementos · avance ${pr}% · ${late} atrasada(s) · ${F.length} archivo(s).`)}${F.length?"\n\n"+esc(F.map(f=>"• "+f.name+": "+(f.ai?f.ai.split("\n")[0]:f.summary.slice(0,160)+"…")).join("\n")):"\n\nSin archivos todavía."}</div>
   ${chips(facts.freq,"f")}${chips(facts.power,"p")}${chips(facts.orbit,"p")}${chips(facts.dates,"d")}${chips(facts.models,"")}
   ${sy?`<h4>Síntesis IA · ${esc(sy.by)} · ${new Date(sy.t).toLocaleString("es-SV")}</h4><div class="syn">${esc(sy.text)}</div>`:""}
   <div style="margin-top:8px"><button class="mini primary" id="synBtn" ${F.length&&hasKey&&!ALL?"":"disabled title='Necesita archivos y clave de IA (⚙)'"}>✨ Sintetizar sección con IA</button></div>
-  <h4>Archivos (${F.length})</h4>${F.length?F.map(f=>`<div class="fc" data-f="${esc(f.id)}"><div class="hd2"><span>📄</span><b title="${esc(f.name)}">${esc(f.name)}</b>${f.ver?`<span class="chip f">v${f.ver}</span>`:""}${f.gen?`<span class="chip p">auto</span>`:""}<span class="chip d" title="Sección">${esc((f.group||"sin clasificar").replace(/^\d+ · /,""))}</span><button class="mini" data-act="ai" ${hasKey&&ftext[f.id]?"":"disabled title='Necesita clave de IA y el texto del archivo'"}>IA</button><button class="mini" data-act="view" title="Ver texto extraído">👁</button><button class="mini" data-act="dl" title="Descargar original">⬇</button><button class="mini danger" data-act="del">✕</button></div><div class="note">${(f.size/1024).toFixed(0)} KB · ${esc(f.by)} · ${new Date(f.added).toLocaleDateString("es-SV")}</div><p>${esc(f.ai||f.summary||"Sin texto extraíble (imagen u otro formato).")}</p>${chips(f.facts?.freq||[],"f")}${chips(f.facts?.power||[],"p")}${chips(f.facts?.dates||[],"d")}${chips(f.facts?.models||[],"")}</div>`).join(""):`<div class="empty">Aún no hay archivos.</div>`}`;
+  <h4>Archivos (${F.length})</h4>${F.length?F.map(f=>`<div class="fc" data-f="${esc(f.id)}"><div class="hd2"><span>📄</span><b title="${esc(f.name)}">${esc(f.name)}</b>${f.ver?`<span class="chip f">v${f.ver}</span>`:""}${f.gen&&!f.manual?`<span class="chip p">auto</span>`:""}${f.manual?`<span class="chip f" title="Editado por una persona">✏ ${esc(f.editedBy||"manual")}</span>`:""}<span class="chip d" title="Sección">${esc((f.group||"sin clasificar").replace(/^\d+ · /,""))}</span><button class="mini" data-act="ai" ${hasKey&&ftext[f.id]?"":"disabled title='Necesita clave de IA y el texto del archivo'"}>IA</button><button class="mini" data-act="edit" title="Editar en común">✏</button><button class="mini" data-act="cmt" title="Pedir/comentar a los nodos">💬</button><button class="mini" data-act="view" title="Ver texto extraído">👁</button><button class="mini" data-act="dl" title="Descargar original">⬇</button><button class="mini danger" data-act="del">✕</button></div><div class="note">${(f.size/1024).toFixed(0)} KB · ${esc(f.by)} · ${new Date(f.added).toLocaleDateString("es-SV")}</div><p>${esc(f.ai||f.summary||"Sin texto extraíble (imagen u otro formato).")}</p>${chips(f.facts?.freq||[],"f")}${chips(f.facts?.power||[],"p")}${chips(f.facts?.dates||[],"d")}${chips(f.facts?.models||[],"")}</div>`).join(""):`<div class="empty">Aún no hay archivos.</div>`}`;
   $("#sec").onchange=e=>{curSection=e.target.value;renderFiles()};
   const dr=$("#drop");dr.onclick=()=>$("#ffile").click();
   dr.ondragover=e=>{e.preventDefault();dr.classList.add("over")};dr.ondragleave=()=>dr.classList.remove("over");dr.ondrop=e=>{e.preventDefault();dr.classList.remove("over");addFiles([...e.dataTransfer.files])};
-  $$("#p-fi .fc").forEach(c=>c.querySelectorAll("button").forEach(b=>b.onclick=()=>{const id=c.dataset.f;if(b.dataset.act==="del")removeFile(id);else if(b.dataset.act==="view")viewText(id);else if(b.dataset.act==="dl")openFile(id);else aiFile(id)}));
+  $$("#p-fi .fc").forEach(c=>c.querySelectorAll("button").forEach(b=>b.onclick=()=>{const id=c.dataset.f;if(b.dataset.act==="del")removeFile(id);else if(b.dataset.act==="view")viewText(id);else if(b.dataset.act==="edit")openEditor(id);else if(b.dataset.act==="cmt"){window._qPre="doc:"+id;showTab("q");renderQueue()}else if(b.dataset.act==="dl")openFile(id);else aiFile(id)}));
   $("#synBtn").onclick=aiSection; $("#bundleBtn").onclick=bundleDocs;
 }
 function renderLog(){ $("#p-lg").innerHTML=`<div class="lg">${localLog.length?localLog.slice().reverse().map(e=>`<div><b>${esc(e.by)}</b> ${esc(e.msg)}<br><small>${new Date(e.t).toLocaleString("es-SV")}</small></div>`).join(""):'<div class="empty">Sin cambios todavía.</div>'}</div>` }
@@ -394,10 +395,10 @@ function b64(buf){ let s="",a=new Uint8Array(buf); for(let i=0;i<a.length;i+=0x8
 const blobUrl=id=>{ const u=sync.url(); return u?`${u}/${encodeURIComponent(CFG.room+"-files")}/${encodeURIComponent(id)}.json`:"" };
 async function storeBlob(id,f,rec){
   fblob[id]=f; if(f.size>BLOBMAX){ rec.cloud=false; sync.put("files",id,rec); return }
-  try{ const data=b64(await f.arrayBuffer()); rec.cloud=!!sync.base; if(blobUrl(id))await fetch(blobUrl(id),{method:"PUT",body:JSON.stringify({name:f.name,type:f.type||"application/octet-stream",b64:data})}).catch(()=>{}); sync.put("files",id,rec) }catch(e){ console.warn(e) } }
+  try{ const data=b64(await f.arrayBuffer()); rec.cloud=!!sync.base; if(blobUrl(id))await fetch(blobUrl(id),{method:"PUT",body:JSON.stringify(await sec.enc({name:f.name,type:f.type||"application/octet-stream",b64:data}))}).catch(()=>{}); sync.put("files",id,rec) }catch(e){ console.warn(e) } }
 async function openFile(id){
   const f=files[id]; if(!f)return; let blob=fblob[id]; if(!blob&&f.gen&&ftext[id])blob=gblob(id);
-  if(!blob&&sync.base){ try{ const r=await fetch(blobUrl(id)); const d=await r.json(); if(d&&d.b64){ const bin=atob(d.b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); blob=new Blob([u],{type:d.type}) } }catch{} }
+  if(!blob&&sync.base){ try{ const r=await fetch(blobUrl(id)); const d=(await sec.dec(await r.json())).v; if(d&&d.b64){ const bin=atob(d.b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); blob=new Blob([u],{type:d.type}) } }catch{} }
   if(!blob){ toast(f.cloud===false?"Archivo >3 MB: solo está su texto y resumen en la nube":"El archivo original no está disponible"); return }
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000) }
 function viewText(id){ const t=ftext[id]; if(!t){toast("Sin texto extraído");return} openX(`<h3>${esc(files[id].name)}</h3><pre style="white-space:pre-wrap;max-height:60vh;overflow:auto;font-size:12px">${esc(t)}</pre><form method="dialog"><button class="mini">Cerrar</button></form>`) }

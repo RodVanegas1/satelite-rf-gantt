@@ -189,7 +189,7 @@ dialog .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   <div class="seg"><button data-z="day">Días</button><button data-z="week" class="on">Semanas</button><button data-z="month">Meses</button><button data-z="quarter">Trimestres</button></div>
   <button id="today">⌖ Hoy</button><input type="range" id="zoomR" min="0" max="100" value="50" title="Zoom (también Ctrl + rueda del ratón)" style="width:110px"><button id="fit" title="Ajustar todo el proyecto a la pantalla">⤢ Ajustar</button>
   <input id="q" placeholder="Buscar tarea, fase o persona…">
-  <select id="flt"><option value="all">Todo</option><option value="late">Atrasadas / en riesgo</option><option value="active">En curso</option><option value="todo">Pendientes</option><option value="done">Completadas</option><option value="mine">Mías</option></select>
+  <select id="flt"><option value="area">Horizonte del área RF (hasta jul 2027)</option><option value="all">Todo (peor caso completo, hasta 2028)</option><option value="late">Atrasadas / en riesgo</option><option value="active">En curso</option><option value="todo">Pendientes</option><option value="done">Completadas</option><option value="mine">Mías</option></select>
   <select id="sort"><option value="start">Orden: inicio</option><option value="id">Orden: ID</option><option value="name">Orden: nombre</option></select>
   <label class="tog" title="Si una tarea termina antes que su predecesora (o ésta se atrasa), se reprograma sola"><input type="checkbox" id="auto" checked> Reprogramar en cadena</label>
   <span class="sp"></span>
@@ -200,11 +200,12 @@ dialog .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 <main class="layout">
   <section id="wrap"></section>
   <aside class="side">
-    <div class="tabs"><button data-p="net" class="on">🕸 Red</button><button data-p="al">⚠ Alertas <span id="alN"></span></button><button data-p="fi">📎 Archivos</button><button data-p="fm">📝 Formulario</button><button data-p="nd">🧠 Nodos</button><button data-p="sa">🛡 Salud <span id="saN"></span></button><button data-p="lg">🕘 Actividad</button></div>
+    <div class="tabs"><button data-p="net" class="on">🕸 Red</button><button data-p="al">⚠ Alertas <span id="alN"></span></button><button data-p="fi">📎 Archivos</button><button data-p="fm">📝 Formulario</button><button data-p="q">💬 Pedidos</button><button data-p="nd">🧠 Nodos</button><button data-p="sa">🛡 Salud <span id="saN"></span></button><button data-p="lg">🕘 Actividad</button></div>
     <div class="pane on" id="p-net"></div>
     <div class="pane" id="p-al"></div>
     <div class="pane" id="p-fi"></div>
     <div class="pane" id="p-fm"></div>
+    <div class="pane" id="p-q"></div>
     <div class="pane" id="p-nd"></div>
     <div class="pane" id="p-sa"></div>
     <div class="pane" id="p-lg"></div>
@@ -244,12 +245,14 @@ dialog .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 
 <script src="config.js"></script>
 <script src="vendor/zip.min.js"></script>
+<script src="js/secure.js"></script>
 <script src="js/app.js"></script>
 <script src="js/health.js"></script>
 <script src="js/export.js"></script>
 <script src="js/nodes.js"></script>
 <script src="js/forms.js"></script>
 <script src="js/docs.js"></script>
+<script src="js/collab.js"></script>
 
 </body>
 </html>

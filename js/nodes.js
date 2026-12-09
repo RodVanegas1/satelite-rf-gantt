@@ -19,6 +19,7 @@ const NODES=[
  {id:"red",name:"Redactor",icon:"📝",desc:"Llena el formulario F03 con lo que dicen los archivos y avisa cuando está completo"},
  {id:"doc",name:"Documentalista",icon:"📄",desc:"Crea los documentos que faltan, los clasifica y los junta"},
  {id:"plan",name:"Planificador",icon:"📈",desc:"Sube el avance del cronograma solo con evidencia"},
+ {id:"ped",name:"Pedidos",icon:"🗂",desc:"Ejecuta los pedidos y comentarios en cola cuando queda libre"},
  {id:"mem",name:"Memoria",icon:"💾",desc:"Consolida y guarda el aprendizaje"}
 ];
 const ns={}; NODES.forEach(n=>ns[n.id]={status:"idle",doing:"En espera",count:0,last:0});
@@ -195,7 +196,7 @@ async function nodesTick(force){
   if(_nbusy||(!nRunning&&!force))return;
   if(!who()){ NODES.forEach(n=>{ ns[n.id].status="pause"; ns[n.id].doing="Esperando tu nombre para trabajar" }); renderNodes(); return }
   _nbusy=true; nCycle++; _aiTick=false;
-  try{ for(const [id,step] of [["coh",stepCoh],["sint",stepSint],["rf",stepRF],["reg",stepReg],["inv",stepInv],["doc",stepDoc],["red",stepRed],["plan",stepPlan],["mem",stepMem]]){
+  try{ for(const [id,step] of [["coh",stepCoh],["sint",stepSint],["rf",stepRF],["reg",stepReg],["inv",stepInv],["doc",stepDoc],["red",stepRed],["plan",stepPlan],["ped",stepQueue],["mem",stepMem]]){
       try{ await step() }catch(e){ ns[id].status="error"; ns[id].doing="Error: "+clip(e.message||e,90); learnAdd(id,"error: "+clip(e.message||e,100)); logHealth("fallo","nodo "+id+": "+(e.message||e)) } } }
   finally{ _nbusy=false; renderNodes() }
 }
@@ -246,5 +247,5 @@ async function loadSharedKnowledge(){
     for(const e of arr){ if(!e||typeof e.id!=="string"||typeof e.text!=="string")continue; if(!kb[e.id]||(+e.t||0)>(+kb[e.id].t||0)){ kb[e.id]=e; c++ } }
     if(c){ heal(); lsSet("kb",kb); learnAdd("mem",`cargó ${c} entrada(s) del conocimiento compartido (workflow)`); renderNodes() } }catch{}
 }
-function renderExtra(al){ if(typeof renderHealth==="function")renderHealth(); renderNodes(); if(typeof renderForm==="function")renderForm() }
+function renderExtra(al){ if(typeof renderHealth==="function")renderHealth(); renderNodes(); if(typeof renderForm==="function")renderForm(); if(typeof renderLive==="function")renderLive(); if(typeof renderQueue==="function")renderQueue(); const pf=$("#p-fi"); if(pf&&pf.classList.contains("on")&&!(document.activeElement&&pf.contains(document.activeElement)))renderFiles() }
 window.addEventListener("DOMContentLoaded",()=>{ setTimeout(()=>nodesTick(),3000); setInterval(()=>nodesTick(),20000); loadSharedKnowledge(); setInterval(loadSharedKnowledge,600000) });

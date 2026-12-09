@@ -280,11 +280,11 @@ async function stepDoc(){
   for(const f of Object.values(files)){ if(f.group&&f.auto!==undefined)continue; const g=classifyDoc(f.name,ftext[f.id]); if(g&&g!==f.group){ f.group=g; f.auto=true; sync.put("files",f.id,f); n++ } else if(!f.group){ const G=[...new Set(Object.values(tasks).map(t=>t.group))]; f.group=G.find(x=>x.includes("Recopilación"))||G[0]||""; f.auto=true; sync.put("files",f.id,f); n++ } else if(f.auto===undefined){ f.auto=false } }
   // 2) generar/actualizar documentos (solo si cambió su contenido)
   for(const d of DOCS){ const G=[...new Set(Object.values(tasks).map(t=>t.group))]; const group=G.find(x=>x.includes(d.group))||d.group, id="F-gen-"+d.key, text=d.fn(), sig=hash32(text), cur=files[id];
-    if(cur&&cur.sig===sig)continue;
+    if(cur&&(cur.sig===sig||cur.manual))continue;
     const rec={id,name:d.name,size:text.length,group,added:cur?cur.added:Date.now(),upd:Date.now(),by:"nodo Documentalista",summary:summarize(text.replace(/[#|*`-]/g," ")),facts:extractFacts(text),gen:true,sig,auto:true,cloud:true};
     files[id]=rec; ftext[id]=text.slice(0,40000); n++; sync.put("files",id,rec); sync.put("ftext",id,ftext[id]); learnAdd("doc",(cur?"actualizó ":"creó ")+d.name) }
   // 3) versión mejorada de cada documento SUBIDO (ficha estructurada; se rehace cuando cambia el contenido o el estado del F03)
-  for(const f of Object.values(files).filter(x=>!x.gen&&ftext[x.id])){ const id="F-v-"+f.id, text=docMejorado(f), sig=hash32(text), cur=files[id]; if(cur&&cur.sig===sig)continue;
+  for(const f of Object.values(files).filter(x=>!x.gen&&ftext[x.id])){ const id="F-v-"+f.id, text=docMejorado(f), sig=hash32(text), cur=files[id]; if(cur&&(cur.sig===sig||cur.manual))continue;
     const rec={id,name:f.name.replace(/\.[^.]+$/,"")+" — versión mejorada.md",size:text.length,group:f.group,added:cur?cur.added:Date.now(),upd:Date.now(),by:"nodo Documentalista",summary:summarize(text.replace(/[#|*`-]/g," ")),facts:f.facts||{},gen:true,sig,auto:true,cloud:true,ver:(cur?(cur.ver||2)+1:2),src:f.id};
     files[id]=rec; ftext[id]=text.slice(0,40000); n++; sync.put("files",id,rec); sync.put("ftext",id,ftext[id]); learnAdd("doc",`${cur?"mejoró":"creó"} la versión v${rec.ver} de «${f.name}»`) }
   if(n){ lsSet("ftext",ftext); saveAll(); if(typeof renderFiles==="function")renderFiles() }

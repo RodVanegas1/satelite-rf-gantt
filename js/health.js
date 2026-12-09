@@ -183,6 +183,17 @@ const TESTS=[
  ["Render con datos extremos",()=>{ const keep=pxd; const sets=[{},{A:mk("A","2020-01-01","2040-12-31")},{A:mk("A",D(0),D(0))}];
    try{ for(const T of sets)withData({tasks:T},()=>{ for(const px of [PXMIN,3,17,40,PXMAX]){ pxd=px; render(analyze()); if(!$("#wrap .canvas"))throw new Error("sin lienzo") } }) }finally{ pxd=keep; refreshNow() }
    return "vacío, 20 años de rango y una sola tarea en todos los zooms"}],
+ ["Cifrado de la nube (AES-256-GCM)",async()=>{ const old=sec.key; try{ await sec.derive("prueba-de-clave-123"); const v={a:"dato confidencial",n:[1,2,3]}; const e=await sec.enc(v);
+   if(!e._e||JSON.stringify(e).includes("confidencial"))throw new Error("el dato cifrado contiene texto en claro");
+   const r=await sec.dec(e); if(JSON.stringify(r.v)!==JSON.stringify(v))throw new Error("no se recupera el dato original");
+   const e2=await sec.enc(v); if(e2.ct===e.ct||e2.iv===e.iv)throw new Error("se repite el IV: cifrado débil");
+   const t=JSON.parse(JSON.stringify(e)); t.ct=t.ct.slice(0,-4)+(t.ct.slice(-4)==="AAAA"?"BBBB":"AAAA"); if(!(await sec.dec(t)).fail)throw new Error("acepta datos alterados");
+   await sec.derive("otra-clave-distinta-9"); if(!(await sec.dec(e)).fail)throw new Error("una clave incorrecta abre el dato");
+   const room=await sec.room({tasks:{x:e,y:{id:"y"}}}); sec.plainSeen=0;
+   return "cifra, detecta alteraciones, rechaza claves incorrectas y no repite IV" } finally { sec.key=old } }],
+ ["Pedidos de los nodos",()=>{ const bak=JSON.stringify(queue), bt=JSON.stringify(tasks); try{ const t0=Object.values(tasks).find(x=>!isMs(x)); const e={id:"Q-test",target:"general",text:`progreso ${t0.id} ${(prog(t0)+1)%100}`,by:"Prueba",t:Date.now(),u:Date.now(),status:"pendiente"}; queue["Q-test"]=e; qRun(e);
+   if(e.status!=="hecho")throw new Error("no ejecutó un comando válido: "+e.res); const e2={id:"Q-t2",target:"general",text:"haz algo raro",by:"Prueba",t:Date.now(),u:Date.now(),status:"pendiente"}; qRun(e2); if(e2.status!=="revisar")throw new Error("debió dejar el pedido libre para una persona");
+   return "ejecuta comandos y deja a una persona lo que no entiende" } finally { queue=JSON.parse(bak); tasks=JSON.parse(bt); qSave(); saveAll() } }],
  ["Almacenamiento local",()=>{ try{ localStorage.setItem("__t","1"); if(localStorage.getItem("__t")!=="1")throw 0; localStorage.removeItem("__t") }catch{ throw new Error("el navegador no permite guardar datos locales (¿modo privado?): los cambios se perderán al cerrar") } return "lectura y escritura correctas"}],
  ["Contraseñas del ZIP: aleatorias y únicas",()=>{ if(typeof genPassword!=="function")throw new Error("módulo de exportación no cargado"); const S=new Set();
    for(let i=0;i<300;i++){ const p=genPassword(); if(!/^[A-Za-z0-9]{6}(-[A-Za-z0-9]{6}){3}$/.test(p))throw new Error("formato inesperado: "+p); S.add(p) }
