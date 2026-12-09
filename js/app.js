@@ -371,7 +371,7 @@ function renderFiles(){
   const gt=Object.values(tasks).filter(t=>t.group===curSection), pr=gt.length?Math.round(gt.filter(t=>!isMs(t)).reduce((x,t)=>x+prog(t),0)/Math.max(1,gt.filter(t=>!isMs(t)).length)):0, late=gt.filter(t=>eff(t)==="risk").length;
   const chips=(arr,c)=>arr.length?`<div class="chips">${arr.map(x=>`<span class="chip ${c}">${esc(x)}</span>`).join("")}</div>`:"";
   $("#p-fi").innerHTML=`<h4>Sección</h4><select id="sec" style="width:100%">${G.map(g=>`<option ${g===curSection?"selected":""}>${esc(g)}</option>`).join("")}</select>
-  <h4>Cargar archivos a esta sección</h4><div class="drop" id="drop">📎 Arrastra archivos o haz clic<br><small>PDF · DOCX · XLSX · CSV · TXT · MD · JSON (máx. 15 MB)</small></div>
+  <h4>Cargar archivos a esta sección</h4><div class="drop" id="drop">📎 Arrastra archivos (aquí o a cualquier parte de la página)<br><small>Se clasifican solos por sección · PDF · DOCX · XLSX · CSV · TXT · MD · JSON (máx. 15 MB)</small></div><div style="margin-top:6px"><button class="mini primary" id="bundleBtn">📦 Descargar paquete de documentos</button></div>
   <p class="note">Con sincronización en la nube, el archivo (≤ 3 MB), su texto y su resumen quedan disponibles para todo el equipo en su propia sesión.</p>
   <h4>Síntesis de la sección</h4><div class="syn">${esc(`${gt.length} elementos · avance ${pr}% · ${late} atrasada(s) · ${F.length} archivo(s).`)}${F.length?"\n\n"+esc(F.map(f=>"• "+f.name+": "+(f.ai?f.ai.split("\n")[0]:f.summary.slice(0,160)+"…")).join("\n")):"\n\nSin archivos todavía."}</div>
   ${chips(facts.freq,"f")}${chips(facts.power,"p")}${chips(facts.orbit,"p")}${chips(facts.dates,"d")}${chips(facts.models,"")}
@@ -382,7 +382,7 @@ function renderFiles(){
   const dr=$("#drop");dr.onclick=()=>$("#ffile").click();
   dr.ondragover=e=>{e.preventDefault();dr.classList.add("over")};dr.ondragleave=()=>dr.classList.remove("over");dr.ondrop=e=>{e.preventDefault();dr.classList.remove("over");addFiles([...e.dataTransfer.files])};
   $$("#p-fi .fc").forEach(c=>c.querySelectorAll("button").forEach(b=>b.onclick=()=>{const id=c.dataset.f;if(b.dataset.act==="del")removeFile(id);else if(b.dataset.act==="view")viewText(id);else if(b.dataset.act==="dl")openFile(id);else aiFile(id)}));
-  $("#synBtn").onclick=aiSection;
+  $("#synBtn").onclick=aiSection; $("#bundleBtn").onclick=bundleDocs;
 }
 function renderLog(){ $("#p-lg").innerHTML=`<div class="lg">${localLog.length?localLog.slice().reverse().map(e=>`<div><b>${esc(e.by)}</b> ${esc(e.msg)}<br><small>${new Date(e.t).toLocaleString("es-SV")}</small></div>`).join(""):'<div class="empty">Sin cambios todavía.</div>'}</div>` }
 function showTab(p){$$(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));$$(".pane").forEach(x=>x.classList.toggle("on",x.id==="p-"+p))}
@@ -396,7 +396,7 @@ async function storeBlob(id,f,rec){
   fblob[id]=f; if(f.size>BLOBMAX){ rec.cloud=false; sync.put("files",id,rec); return }
   try{ const data=b64(await f.arrayBuffer()); rec.cloud=!!sync.base; if(blobUrl(id))await fetch(blobUrl(id),{method:"PUT",body:JSON.stringify({name:f.name,type:f.type||"application/octet-stream",b64:data})}).catch(()=>{}); sync.put("files",id,rec) }catch(e){ console.warn(e) } }
 async function openFile(id){
-  const f=files[id]; if(!f)return; let blob=fblob[id];
+  const f=files[id]; if(!f)return; let blob=fblob[id]; if(!blob&&f.gen&&ftext[id])blob=gblob(id);
   if(!blob&&sync.base){ try{ const r=await fetch(blobUrl(id)); const d=await r.json(); if(d&&d.b64){ const bin=atob(d.b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); blob=new Blob([u],{type:d.type}) } }catch{} }
   if(!blob){ toast(f.cloud===false?"Archivo >3 MB: solo está su texto y resumen en la nube":"El archivo original no está disponible"); return }
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000) }
@@ -407,10 +407,10 @@ async function addFiles(list){if(!guard(()=>addFiles(list)))return;
     toast(`Analizando ${f.name}…`);
     let text="";try{text=await extractText(f)}catch(e){toast("No se pudo leer: "+e.message);console.warn(e)}
     const id="F-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-    const rec={id,name:f.name,size:f.size,group:curSection,added:Date.now(),by:who(),summary:text?summarize(text):"",facts:text?extractFacts(text):{}};
+    const auto=classifyDoc(f.name,text), rec={id,name:f.name,size:f.size,group:auto||curSection,auto:!!auto,added:Date.now(),by:who(),summary:text?summarize(text):"",facts:text?extractFacts(text):{}};
     files[id]=rec; ftext[id]=text.slice(0,40000); lsSet("ftext",ftext); saveAll(); sync.put("files",id,rec); sync.put("ftext",id,ftext[id]); await storeBlob(id,f,rec); sync.log(`subió «${f.name}» a «${curSection}»`);
   }
-  refresh(); renderFiles(); toast("Archivo(s) analizado(s)");
+  refresh(); renderFiles(); toast("Archivo(s) analizado(s) y clasificado(s) solos");
 }
 function removeFile(id){if(!guard(()=>removeFile(id)))return;const f=files[id];if(!f||!confirm(`¿Quitar «${f.name}»?`))return;delete files[id];delete ftext[id];delete fblob[id];lsSet("ftext",ftext);saveAll();sync.del("files",id);sync.del("ftext",id);if(blobUrl(id))fetch(blobUrl(id),{method:"DELETE"}).catch(()=>{});sync.log(`quitó «${f.name}»`);refresh();renderFiles()}
 async function aiFile(id){if(!guard(()=>aiFile(id)))return;
