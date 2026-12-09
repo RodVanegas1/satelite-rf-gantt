@@ -40,7 +40,7 @@ const SEED=[
  T("T-040","Expediente técnico preliminar (plantilla maestra)",G4,"2026-12-14","2026-12-18",15,"Área RF","Estructura lista; faltan datos técnicos.",["T-021"]),
  T("T-041","Datos administrativos: entidad, representante, notificaciones, firma",G4,"2026-12-09","2026-12-18",0,"Dirección del proyecto","Sin esto SIGET no puede identificar al solicitante."),
  T("T-042","Oficio de consulta a SIGET: procedimiento aplicable (F03 vs GT-DAE-3)",G4,"2026-12-15","2026-12-18",60,"Coordinación","Borrador redactado. Preguntas clave: trámite para satélite propio y estación terrena, formulario vigente, documentos, API vs coordinación, CNAF vigente.",[]),
- T("T-044","Correcciones, anexos y revisión final del paquete (antes de vacaciones)",G4,"2026-12-19","2026-12-23",0,"Área RF","No presentar datos supuestos como definitivos.",["T-040","T-042"]),
+ T("T-044","Correcciones, anexos y revisión final del paquete (antes de vacaciones)",G4,"2026-12-19","2026-12-23",0,"Área RF","No presentar datos supuestos como definitivos.",["T-040","T-042","F-005"]),
  T("M-004","Paquete completo congelado antes de vacaciones",G4,"2026-12-23","2026-12-23",0,"Coordinación","Si faltan datos confirmados, se presenta lo disponible como consulta, sin inventar parámetros.",["T-044"],"ms"),
  T("T-043","Envío de consulta y documentación a SIGET (4 de enero)",G4,"2027-01-04","2027-01-04",0,"Coordinación","Se presenta el 4 de enero por las vacaciones del equipo.",["T-044","T-042","T-040"]),
  T("M-003","Presentación formal a SIGET — 4 de enero de 2027",G4,"2027-01-04","2027-01-04",0,"Coordinación","",["T-043"],"ms"),
@@ -67,6 +67,11 @@ const SEED=[
  T("M-J5","Confirmar ventana de lanzamiento y requisitos de interfaz con JAXA",G6,"2027-01-29","2027-01-29",0,"Coordinación","Fecha tentativa: define qué plazos de SIGET/UIT son críticos.",[],"mt"),
 
  /* 8 · Ground station y presupuestos (los precios y especificaciones NO se inventan: se llenan con las cotizaciones reales) */
+ T("F-001","F03 · §1 Datos generales (solicitante, representante, notificaciones, NIT, correo)",G4,"2026-12-09","2026-12-12",0,"Dirección del proyecto","Campos 1.1–1.7 del formulario GT-InAdERTH-F03. Los llena el nodo Redactor cuando aparecen en los archivos; una persona confirma.",["T-041"]),
+ T("F-002","F03 · §2.1–2.6 Uso, cobertura, horario, modulación, velocidad, aplicación",G4,"2026-12-14","2026-12-16",10,"Área RF","2.6 ya redactado; el resto depende del transceptor (T-010).",["T-010","T-021"]),
+ T("F-003","F03 · Estación A (terrena) 2.7–2.32: equipo, sitio, coordenadas, frecuencias, antena",G4,"2026-12-15","2026-12-18",0,"Estación terrena + Área RF","Depende de la documentación de la ground station (G-001).",["T-022","G-001","T-011"]),
+ T("F-004","F03 · Estación B (satélite) 2.33–2.39: nombre, operador, órbita, frecuencia",G4,"2026-12-15","2026-12-18",0,"Área RF + Integración","Depende de datos orbitales (T-013) y frecuencias (T-011).",["T-013","T-011"]),
+ T("F-005","F03 · Revisión final, fecha, firma y sello",G4,"2026-12-19","2026-12-22",0,"Dirección del proyecto","Solo la persona autorizada firma el formulario oficial.",["F-001","F-002","F-003","F-004"]),
  T("G-001","Documentación de la ground station: ubicación, coordenadas, equipo, antena, ganancia y radio",G8,"2026-12-10","2026-12-18",0,"Estación terrena","Alimenta el expediente SIGET y el filing UIT. Solo datos confirmados; lo pendiente se marca como pendiente.",["T-022"]),
  T("G-002","Lista de equipos y servicios a cotizar (según diseño de la estación)",G8,"2026-12-10","2026-12-12",0,"Estación terrena + Área RF","Se define con los parámetros de T-011/T-012; no cotizar frecuencias aún no confirmadas.",["T-011"]),
  T("G-003","Solicitar cotizaciones a proveedores (mínimo 3 por rubro)",G8,"2026-12-14","2026-12-16",0,"Estación terrena","Pedir precio, plazo de entrega, garantía y vigencia de la oferta.",["G-002"]),
@@ -81,7 +86,7 @@ const SEED=[
  T("M-005","Gantt completo compartido con el equipo",G7,"2026-12-14","2026-12-14",0,"Área RF","",["T-015"],"ms"),
  T("T-016","Vacaciones del equipo (sin avance ni respuestas)",G7,"2026-12-24","2027-01-03",0,"Equipo","Ajustar a las fechas reales de vacaciones.",[],"task","plan"),
 ].map((t,i)=>({...t,order:i}));
-const SEED_VER=4, SEED_REMOVED=["J-036","J-037","J-038","J-039","J-040","J-041","J-042","M-J1","M-J2"];
+const SEED_VER=5, SEED_REMOVED=["J-036","J-037","J-038","J-039","J-040","J-041","J-042","M-J1","M-J2"];
 const SEED_DEPS=Object.fromEntries(SEED.map(t=>[t.id,t.deps]));
 
 /* ============ ESTADO ============ */
@@ -141,10 +146,11 @@ const sync={base:null,es:null,
   if(!this.base)return; if(dragging){pendingRemote=true;return}
   const r=await fetch(`${this.base}.json`); if(!r.ok)throw new Error("HTTP "+r.status); const d=await r.json();
   if(!d||!d.tasks){ if(first){ await Promise.all(Object.values(tasks).map(t=>this.put("tasks",t.id,t))); await Promise.all(Object.values(files).map(f=>this.put("files",f.id,f))); await Promise.all(Object.values(kb).map(k=>this.put("kb",k.id,k))); await Promise.all(Object.keys(ftext).map(i=>this.put("ftext",i,ftext[i]))); } return }
-  tasks=d.tasks; files=d.files||{}; syn=d.syn||{}; ftext=Object.assign({},d.ftext||{}); lsSet("ftext",ftext);
+  tasks=d.tasks; files=d.files||{}; syn=d.syn||{}; if(typeof fmMerge==="function")fmMerge(d.forms); ftext=Object.assign({},d.ftext||{}); lsSet("ftext",ftext);
   {const loc=kb; kb=d.kb||{}; for(const id in loc){ if(!kb[id]){kb[id]=loc[id]; this.put("kb",id,loc[id])} } lsSet("kb",kb)}
   if(d.log) localLog=Object.values(d.log).sort((a,b)=>a.t-b.t).slice(-60);
   const m=migrate(); m.forEach(t=>this.put("tasks",t.id,t)); seedMigrate().forEach(t=>this.put("tasks",t.id,t));
+  if(typeof forms!=="undefined")Object.keys(forms).forEach(k=>{ const f=F03.find(x=>x.id===k); if(f&&!f.local&&!(d.forms&&d.forms[k.replace(/\./g,"_")]))this.put("forms",k.replace(/\./g,"_"),forms[k]) });
   if(typeof heal==="function") heal().forEach(x=>{ if(x.kind==="task"&&tasks[x.id])this.put("tasks",x.id,tasks[x.id]) });
   saveAll(); lsSet("log",localLog); refresh(true);
  },

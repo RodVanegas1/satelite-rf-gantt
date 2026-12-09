@@ -16,6 +16,7 @@ const NODES=[
  {id:"reg",name:"Regulatorio",icon:"⚖️",desc:"SIGET · UIT · IARU: qué verificar y qué falta"},
  {id:"rf",name:"RF / Enlace",icon:"📡",desc:"Frecuencias, potencias, órbita y equipos"},
  {id:"coh",name:"Coherencia",icon:"🛡",desc:"Verifica dependencias, fechas y avances"},
+ {id:"red",name:"Redactor",icon:"📝",desc:"Llena el formulario F03 con lo que dicen los archivos y avisa cuando está completo"},
  {id:"mem",name:"Memoria",icon:"💾",desc:"Consolida y guarda el aprendizaje"}
 ];
 const ns={}; NODES.forEach(n=>ns[n.id]={status:"idle",doing:"En espera",count:0,last:0});
@@ -192,7 +193,7 @@ async function nodesTick(force){
   if(_nbusy||(!nRunning&&!force))return;
   if(!who()){ NODES.forEach(n=>{ ns[n.id].status="pause"; ns[n.id].doing="Esperando tu nombre para trabajar" }); renderNodes(); return }
   _nbusy=true; nCycle++; _aiTick=false;
-  try{ for(const [id,step] of [["coh",stepCoh],["sint",stepSint],["rf",stepRF],["reg",stepReg],["inv",stepInv],["mem",stepMem]]){
+  try{ for(const [id,step] of [["coh",stepCoh],["sint",stepSint],["rf",stepRF],["reg",stepReg],["inv",stepInv],["red",stepRed],["mem",stepMem]]){
       try{ await step() }catch(e){ ns[id].status="error"; ns[id].doing="Error: "+clip(e.message||e,90); learnAdd(id,"error: "+clip(e.message||e,100)); logHealth("fallo","nodo "+id+": "+(e.message||e)) } } }
   finally{ _nbusy=false; renderNodes() }
 }
@@ -243,5 +244,5 @@ async function loadSharedKnowledge(){
     for(const e of arr){ if(!e||typeof e.id!=="string"||typeof e.text!=="string")continue; if(!kb[e.id]||(+e.t||0)>(+kb[e.id].t||0)){ kb[e.id]=e; c++ } }
     if(c){ heal(); lsSet("kb",kb); learnAdd("mem",`cargó ${c} entrada(s) del conocimiento compartido (workflow)`); renderNodes() } }catch{}
 }
-function renderExtra(al){ if(typeof renderHealth==="function")renderHealth(); renderNodes() }
+function renderExtra(al){ if(typeof renderHealth==="function")renderHealth(); renderNodes(); if(typeof renderForm==="function")renderForm() }
 window.addEventListener("DOMContentLoaded",()=>{ setTimeout(()=>nodesTick(),3000); setInterval(()=>nodesTick(),20000); loadSharedKnowledge(); setInterval(loadSharedKnowledge,600000) });
