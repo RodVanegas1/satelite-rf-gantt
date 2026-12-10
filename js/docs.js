@@ -393,7 +393,7 @@ async function stepDoc(){
   // 2) generar/actualizar documentos (solo si cambió su contenido)
   for(const d of DOCS){ const G=[...new Set(Object.values(tasks).map(t=>t.group))]; const group=G.find(x=>x.includes(d.group))||d.group, id="F-gen-"+d.key, text=d.fn(), sig=hash32(text), cur=files[id];
     if(cur&&(cur.sig===sig||cur.manual))continue;
-    const rec={id,name:d.name,size:text.length,group,added:cur?cur.added:Date.now(),upd:Date.now(),by:"nodo Documentalista",summary:summarize(text.replace(/[#|*`-]/g," ")),facts:extractFacts(text),gen:true,sig,auto:true,cloud:true};
+    const rec={id,name:d.name,size:text.length,group,added:cur?cur.added:Date.now(),upd:Date.now(),by:"nodo Documentalista",summary:summarize(text.replace(/[#|*`-]/g," ")),facts:extractFacts(text),gen:true,sig,auto:true,cloud:true,cat:d.principal?"principal":d.sci?"cientifico":"apoyo"};
     files[id]=rec; ftext[id]=text.slice(0,40000); n++; sync.put("files",id,rec); sync.put("ftext",id,ftext[id]); learnAdd("doc",(cur?"actualizó ":"creó ")+d.name) }
   // 3) versión mejorada de cada documento SUBIDO (ficha estructurada; se rehace cuando cambia el contenido o el estado del F03)
   for(const f of Object.values(files).filter(x=>!x.gen&&ftext[x.id])){ const id="F-v-"+f.id, text=docMejorado(f), sig=hash32(text.replace(/\(v\d+\)/,"")), cur=files[id]; if(cur&&(cur.sig===sig||cur.manual))continue;

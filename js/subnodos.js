@@ -168,4 +168,5 @@ SUB.forEach(([id,parent,name,icon,desc,step])=>{ NODES.push({id,name,icon,desc,p
 const D=[["dopp","Doppler_y_Pases_400km.md","Arquitectura",docDoppler,[["T-013",70]]],["bal2","Balance_de_Enlace_Recalculado_Yagi.md","Arquitectura",docBalance2,[["T-033",60]]],["cotiz2","Plan_de_Cotizaciones_Ground_Station.md","Ground station",docCotiz,[["G-002",90]]],["siget","Preguntas_para_SIGET_Universidad.md","Análisis regulatorio",docSiget,[]],["riesgos","Registro_de_Riesgos.md","Gestión",docRiesgos,[]],["glos","Glosario_del_Proyecto.md","Gestión",docGlosario,[]],["pend","Preguntas_abiertas_para_la_reunion.md","Recopilación",docPend,[]]];
 D.forEach(([key,name,group,fn,tasksCap])=>DOCS.push({key,name,group,fn,tasks:tasksCap}));
 window.SUBNODES=SUB.map(s=>s[0]);
+window.RFCALC={orbit,passSec,doppler,fspl,link,fmt,defF};
 })();
