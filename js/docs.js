@@ -356,6 +356,16 @@ El enlace cierra con LNA en el mástil; sin LNA no cierra. Varios parámetros so
 - La consulta formal a SIGET la hace la Universidad: llevarle esta evaluación.
 - Pendiente: confirmar potencia real (2 W o 1 W), ganancia de la Yagi y recalcular el balance con ella.
 `}
+function docCoh(){ const L=(typeof coherenciaDatos==="function"?coherenciaDatos():[]); const T={err:"Crítico",warn:"Aviso",info:"Nota"};
+ return `# Informe de coherencia de datos — generado por el nodo Coherencia
+Cruza el formulario F03, la base de conocimiento, los archivos y las bandas. Solo señala contradicciones; no cambia datos.
+
+| Gravedad | Hallazgo | Qué hacer |
+|---|---|---|
+${L.length?L.map(a=>`| ${T[a.sev]} | ${a.msg} | ${a.fix||"—"} |`).join("\n"):"| — | Sin contradicciones detectadas | — |"}
+
+Resumen: ${L.filter(a=>a.sev==="err").length} crítico(s), ${L.filter(a=>a.sev==="warn").length} aviso(s), ${L.filter(a=>a.sev==="info").length} nota(s).
+`}
 const DOCS=[
  {key:"oficio",name:"Borrador_Oficio_Consulta_SIGET.md",group:"Expediente",fn:docOficio,tasks:[["T-042",80]]},
  {key:"cotiz",name:"Borrador_Solicitud_Cotizacion_Ground_Station.md",group:"Ground station",fn:docCotizacion,tasks:[["G-003",40],["G-002",50]]},
@@ -368,6 +378,7 @@ const DOCS=[
  {key:"exp",name:"Expediente_Tecnico_Preliminar_Indice_y_Estado.md",group:"Expediente",fn:docExped,tasks:[["T-040",30]]},
  {key:"adm",name:"Checklist_Datos_Administrativos.md",group:"Expediente",fn:docAdmin,tasks:[["T-041",10]]},
  {key:"dat",name:"Solicitud_de_Datos_al_Equipo.md",group:"Recopilación",fn:docDatos,tasks:[["T-010",20],["T-011",15],["T-012",20],["T-013",15],["T-014",15],["T-022",15]]},
+ {key:"coh",name:"Informe_de_Coherencia.md",group:"Gestión",fn:docCoh,tasks:[]},
  {key:"frecd",name:"Evaluacion_Frecuencia_436_5MHz.md",group:"Análisis regulatorio",fn:docFrec,tasks:[["T-011",60],["T-031",55],["T-033",50],["T-030",55],["T-012",35]]},
  {key:"sug",name:"Opciones_y_Sugerencias_Reunion.md",group:"Recopilación",fn:docSug,tasks:[["T-010",30],["T-011",30],["T-012",25],["T-022",35],["T-030",50],["T-031",40],["T-013",60],["T-033",40]]},
  {key:"bandas",name:"Bandas_Candidatas_Art5.md",group:"Análisis regulatorio",fn:docBandas,tasks:[["T-030",45],["T-031",30]]},

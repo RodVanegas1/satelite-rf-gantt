@@ -144,6 +144,38 @@ async function deepen(e){
   const text=await aiCall(`Eres analista de RF y regulación para un satélite científico (CubeSat) en El Salvador. Con esta fuente enciclopédica y el estado del proyecto, escribe en español, máx. 130 palabras en viñetas: 1) por qué importa para el cronograma de RF, 2) qué verificar en fuentes OFICIALES (UIT, SIGET), 3) dudas abiertas. Si usas búsqueda web, cita la fuente.\nTEMA: ${e.topic}\nFUENTE: ${e.text}\nTAREAS RELACIONADAS:\n${toArr(e.tasks).map(id=>tasks[id]?`- ${id} ${tasks[id].name} (${prog(tasks[id])}%)`:"").join("\n")}`,{search:true,max:700});
   kbUpsert({id:kid("analysis","ia|"+e.id),type:"analysis",topic:e.topic,title:"Análisis IA · "+e.title,text,conf:"ia",tasks:e.tasks,by:"nodo Investigador + IA"}); learnAdd("inv","profundizó con IA: "+e.topic); return true;
 }
+
+/* ---- coherencia de DATOS: cruza formulario, conocimiento, archivos y bandas y detecta contradicciones ---- */
+let cohDatos=[];
+function coherenciaDatos(){
+  const out=[], add=(sev,msg,fix)=>out.push({sev,msg,fix:fix||""});
+  const fv=id=>{ const e=forms[id]; return e?String(e.v||""):"" };
+  const texts=[...Object.values(kb).filter(e=>e.type!=="progress"&&e.id!=="K-coh-datos").map(e=>e.text||""),...Object.values(ftext||{}).map(t=>String(t||""))].join("\n");
+  const num=v=>{ const m=String(v).match(/(\d+(?:[.,]\d+)?)/); return m?parseFloat(m[1].replace(",",".")):NaN };
+  // 1 · frecuencia
+  const f17=fv("2.17"), f38=fv("2.38");
+  if(f17&&f38&&num(f17)!==num(f38))add("err",`Frecuencia distinta en 2.17 (${f17}) y 2.38 (${f38}) siendo un enlace half-duplex en una sola frecuencia`,"Igualar o justificar con el equipo RF");
+  const def=(typeof BANDS!=="undefined"&&BANDS&&BANDS.definida)||null;
+  if(def){ [["2.17",f17],["2.38",f38]].forEach(([id,v])=>{ if(!v)return; const n=num(v); if(!(n>=def.banda[0]&&n<=def.banda[1]))add("warn",`El campo ${id} (${v}) está fuera de la banda definida ${def.banda[0]}–${def.banda[1]} MHz`,"Corregir el campo o actualizar la frecuencia definida") }); if(f17||f38)add("info",`Frecuencia definida por el proyecto: ${def.centralMHz} MHz. ${def.estado}`,"La Universidad consulta a SIGET; plan B 401–402 MHz") }
+  else if(f17||f38)add("info","No hay frecuencia definida en data/bands.json; el F03 tiene un valor","Cargar la definición");
+  // 2 · potencia
+  const has2=/\b2(?:[.,]0)?\s*W\b|\b33(?:[.,]0)?\s*dBm/i.test(texts), has1=/\b1(?:[.,]0)?\s*W\b|\b30(?:[.,]0)?\s*dBm/i.test(texts);
+  if(has2&&has1)add("warn","Aparecen 2 W (33 dBm) y 1 W (30 dBm). 2 W es el máximo de potencia RF que soporta la antena ANTS1 (ICD); la potencia real del transmisor es otro dato y 1 W es coherente con ese máximo","Confirmar con Mauricio la potencia de salida del radio");
+  // 3 · órbita
+  const alt=fv("2.36"); if(alt&&/400/.test(alt)===false&&/400\s*km/i.test(texts))add("warn",`La altitud del F03 (${alt}) no coincide con 400 km de los documentos`,"Revisar 2.36");
+  const inc=fv("2.35"); if(inc&&/51[.,]6/.test(texts)&&!/51[.,]6/.test(inc))add("info",`Inclinación: el F03 dice ${inc} y el presupuesto de enlace usa 51.6° (tipo ISS)`,"Confirmar con el lanzador");
+  // 4 · antena terrestre
+  if(/molinete|turnstile/i.test(texts)&&/yagi/i.test(texts))add("warn","Antena terrestre: unos documentos usan Molinete/Turnstile (2.5 dBi) y otros Yagi cruzada (≈13–14 dBic)","Recalcular el balance de enlace con la Yagi");
+  // 5 · banda vs servicio
+  if(def&&def.banda[0]>=435&&def.banda[1]<=438)add("warn","La frecuencia definida está en banda de aficionados por satélite (secundaria) y la misión es científica","Consulta de la Universidad a SIGET; plan B 401–402 MHz");
+  // 6 · formulario
+  Object.entries(forms).forEach(([id,e])=>{ if(/PENDIENTE/i.test(e.v||""))add("err",`El campo ${id} contiene un texto «pendiente» en lugar de un dato`,"Borrar el valor"); if(e.st==="conf"&&!e.src)add("warn",`El campo ${id} está confirmado sin origen`,"Indicar la fuente") });
+  // 7 · documentos esperados
+  try{ DOCS.forEach(d=>{ const nm=d.name; if(!Object.values(files).some(f=>f.gen&&f.name===nm))add("info",`Documento aún no generado: ${nm}`,"El nodo Documentalista lo generará") }) }catch{}
+  // 8 · fechas por dependencias y plazos de ground station
+  const g3=tasks["G-003"],g4=tasks["G-004"]; if(g3&&g4&&g4.start<=g3.start)add("err","G-004 empieza antes o igual que G-003","Corregir fechas");
+  return out;
+}
 async function stepCoh(){
   work("coh","Verificando dependencias, fechas y avances…");
   const al=analyze(), er=al.filter(a=>a.sev==="err").length, wa=al.filter(a=>a.sev==="warn").length, sg=JSON.stringify(al.map(a=>a.sev+"|"+a.msg));
@@ -151,7 +183,10 @@ async function stepCoh(){
   const day=n2d(TODAY), id="K-prog-"+day, groups=[...new Set(Object.values(tasks).map(t=>t.group))].sort();
   const secs=groups.map(g=>{ const w=Object.values(tasks).filter(t=>t.group===g&&!isMs(t)); return `${g}: ${w.length?Math.round(w.reduce((s,t)=>s+prog(t),0)/w.length):0}%` }), pg=projectProgress(), sig=pg+"|"+secs.join("|")+"|"+er+"|"+wa;
   if(!kb[id]||kb[id].sig!==sig)kbUpsert({id,type:"progress",topic:"Avance "+day,title:"Avance del "+day,text:`Avance global ${pg}%. ${secs.join("; ")}. Alertas: ${er} crítica(s), ${wa} aviso(s).`,conf:"motor",sig,by:"nodo Coherencia"});
-  rest("coh",er?`${er} alerta(s) crítica(s) detectadas`:"Todo coherente",1);
+  const cd=coherenciaDatos(); cohDatos=cd; const cs=cd.map(a=>a.sev+"|"+a.msg).join("§"), cid="K-coh-datos";
+  if(!kb[cid]||kb[cid].sig!==cs){ kbUpsert({id:cid,type:"analysis",topic:"Coherencia de datos",title:"Coherencia de datos entre formulario, documentos y bandas",text:cd.length?cd.map(a=>`[${a.sev}] ${a.msg}${a.fix?" → "+a.fix:""}`).join(" | "):"Sin contradicciones detectadas.",conf:"motor",sig:cs,by:"nodo Coherencia"}); learnAdd("coh",`coherencia de datos: ${cd.filter(a=>a.sev==="err").length} error(es), ${cd.filter(a=>a.sev==="warn").length} aviso(s), ${cd.filter(a=>a.sev==="info").length} nota(s)`) }
+  const ed=cd.filter(a=>a.sev==="err").length+er;
+  rest("coh",ed?`${ed} alerta(s) crítica(s) detectadas`:(cd.some(a=>a.sev==="warn")?`Coherente; ${cd.filter(a=>a.sev==="warn").length} aviso(s) de datos por aclarar`:"Todo coherente"),1);
 }
 async function stepSint(){
   const groups=[...new Set(Object.values(files).map(f=>f.group))]; let did=0;
@@ -267,7 +302,7 @@ async function loadSharedKnowledge(){
     if(c){ heal(); lsSet("kb",kb); learnAdd("mem",`cargó ${c} entrada(s) del conocimiento compartido (workflow)`); renderNodes() } }catch{}
 }
 function renderExtra(al){ if(typeof renderHealth==="function")renderHealth(); renderNodes(); if(typeof renderForm==="function")renderForm(); if(typeof renderLive==="function")renderLive(); if(typeof renderQueue==="function")renderQueue(); const pf=$("#p-fi"); if(pf&&pf.classList.contains("on")&&!(document.activeElement&&pf.contains(document.activeElement)))renderFiles() }
-window.addEventListener("DOMContentLoaded",()=>{ setTimeout(()=>nodesTick(),3000); setInterval(()=>nodesTick(),8000); loadSharedKnowledge(); setInterval(loadSharedKnowledge,600000) });
+window.addEventListener("DOMContentLoaded",()=>{ setTimeout(()=>nodesTick(),3000); setInterval(()=>nodesTick(),4000); loadSharedKnowledge(); setInterval(loadSharedKnowledge,600000) });
 
 /* ---------- nodo Frecuencias: candidatas Art. 5 (hipótesis, nunca una elección) ---------- */
 let BANDS=null;
