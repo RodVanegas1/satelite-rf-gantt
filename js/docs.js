@@ -313,7 +313,17 @@ Sugerencia: confirmar el modelo que aportará Mauricio y pedirle que admita 400�
 - Modelo del transceptor y si acepta frecuencia personalizada.
 - Tipo exacto de radiación a medir.
 
-## 5. Fuentes
+## 5. Datos nuevos de la reunión (9 dic 2026) y puntos por aclarar
+Recibido del equipo: órbita LEO a unos 400 km (el PDF del link budget usa 51.6°, tipo ISS); antena terrestre Yagi cruzada (polarización circular); potencia de las antenas del satélite 2 W; Mauricio pasó la lista de materiales de la antena; presupuesto de la ground station entregado la semana pasada y en revisión, falta presentarlo formalmente; solo se hizo la búsqueda, aún no se piden cotizaciones (mínimo 3 por rubro, posible fin el próximo año); respuesta de proveedores unos 3 meses; aprobación de Key unos 1 mes; entrega unos 3 meses e instalación unos 4 meses después.
+Por aclarar (detectado por los nodos):
+- Potencia: 2 W equivalen a 33 dBm; 30 dBm son 1 W. El link budget usa 30 dBm (1 W). Confirmar cuál es la potencia real de salida y cuál va en el F03.
+- Banda: el link budget usa 435–438 MHz (GomSpace NanoCom AX100U, rango de fábrica 430–440 MHz), que es banda de aficionados (secundaria). Para una misión de investigación científica las bandas 401–402 / 400.15–401 MHz son más defendibles, pero el AX100U no llega a ellas. Decidir si la misión califica como aficionados o si se cambia de radio. No fijar frecuencia sin CNAF y Art. 5.
+- Antena terrestre: el link budget supone una antena Molinete de 2.5 dBi sin rotor; el presupuesto del Excel usa Yagi cruzada con rotor (13–14 dBic si se afina). Actualizar el link budget con la ganancia real de la Yagi y el apuntamiento.
+- Antena del satélite: el link budget usa dipolo de 0 dBi; la lista de Mauricio y la ANTS1 (145–868 MHz) deben confirmarse como la antena definitiva.
+- El link budget marca como [DATO ASUMIDO] varias pérdidas, temperaturas y la eficiencia del protocolo; son supuestos, no medidas.
+- Con la Yagi hay ganancia de sobra: el margen de bajada (+2.3 dB con LNA) mejoraría; recalcular.
+
+## 6. Fuentes
 NASA spectrum guidance for smallsats (2015); ISIS TRXVU Option Sheet 03_00; UIT, Regulatory Procedures for Small Satellites; fichas públicas de EnduroSat e ISIS.
 `}
 const DOCS=[
@@ -328,7 +338,7 @@ const DOCS=[
  {key:"exp",name:"Expediente_Tecnico_Preliminar_Indice_y_Estado.md",group:"Expediente",fn:docExped,tasks:[["T-040",30]]},
  {key:"adm",name:"Checklist_Datos_Administrativos.md",group:"Expediente",fn:docAdmin,tasks:[["T-041",10]]},
  {key:"dat",name:"Solicitud_de_Datos_al_Equipo.md",group:"Recopilación",fn:docDatos,tasks:[["T-010",20],["T-011",15],["T-012",20],["T-013",15],["T-014",15],["T-022",15]]},
- {key:"sug",name:"Opciones_y_Sugerencias_Reunion.md",group:"Recopilación",fn:docSug,tasks:[["T-010",30],["T-011",30],["T-012",25],["T-022",25],["T-030",50],["T-031",40]]},
+ {key:"sug",name:"Opciones_y_Sugerencias_Reunion.md",group:"Recopilación",fn:docSug,tasks:[["T-010",30],["T-011",30],["T-012",25],["T-022",35],["T-030",50],["T-031",40],["T-013",60],["T-033",40]]},
  {key:"bandas",name:"Bandas_Candidatas_Art5.md",group:"Análisis regulatorio",fn:docBandas,tasks:[["T-030",45],["T-031",30]]},
  {key:"gs",name:"Documentacion_Ground_Station.md",group:"Ground station",fn:docGS,tasks:[["G-001",30]]},
  {key:"fin",name:"Checklist_Revision_Final_Paquete.md",group:"Expediente",fn:docFinal,tasks:[["T-044",15]]}
