@@ -326,6 +326,36 @@ Por aclarar (detectado por los nodos):
 ## 6. Fuentes
 NASA spectrum guidance for smallsats (2015); ISIS TRXVU Option Sheet 03_00; UIT, Regulatory Procedures for Small Satellites; fichas públicas de EnduroSat e ISIS.
 `}
+function docFrec(){ return `# Evaluación de la frecuencia de trabajo definida: 436.5 MHz — BORRADOR
+Frecuencia definida por el proyecto (presupuesto de enlace del equipo, 9 dic 2026; autorizada por Rodrigo): portadora central 436.5 MHz dentro de 435–438 MHz, enlace UHF único half-duplex (Tx y Rx en la misma frecuencia), GMSK BT=0.5, 4.8 / 9.6 / 19.2 kbps, canal de 25 kHz.
+
+## 1. Evaluación técnica (valores del presupuesto de enlace del equipo)
+| Parámetro | Valor | Observación |
+|---|---|---|
+| Órbita | LEO circular 400 km, 51.6° | Inclinación por confirmar con el lanzador |
+| Distancia oblicua a 10° / 90° | 1,439.4 km / 400 km | |
+| Pérdida en espacio libre a 10° | 148.41 dB | 137.29 dB en el cenit |
+| Doppler máximo | ±10.51 kHz | El radio y el software de la estación deben compensarlo |
+| Bajada con LNA (9.6 kbps, 10°) | Margen +2.3 dB (cierra) | Sin LNA: −1.1 a −2.1 dB (no cierra) |
+| Subida con 5 W en tierra | Margen +11.4 dB (cierra) | El mínimo teórico es 0.37 W |
+| Pase promedio | 345 s | Unos 4 a 5 pases por día (supuesto) |
+| Datos netos por pase | 0.19 a 0.35 MB | Unos 0.8 a 1.7 MB por día |
+Estimación aritmética: si la potencia real del satélite es 2 W (33 dBm) y no 1 W (30 dBm), el margen de bajada mejora unos 3 dB, manteniendo las demás pérdidas. Falta confirmar cuál es la potencia real.
+El enlace cierra con LNA en el mástil; sin LNA no cierra. Varios parámetros son supuestos del propio presupuesto.
+
+## 2. Evaluación regulatoria (hipótesis, no verificada en el RR vigente ni en el CNAF)
+- 435–438 MHz es el segmento típico del servicio de aficionados por satélite, con estatus secundario: no debe causar interferencia ni reclama protección.
+- La misión es de investigación científica, no de aficionados. Usar esta banda requiere que SIGET confirme el servicio y el tipo de permiso aplicable. IARU es condicional y no es autorización legal.
+- Sin confirmación, riesgo: que la banda no ampare la misión. Veredicto: técnicamente viable; regulatoriamente CONDICIONADA.
+
+## 3. Plan B (si SIGET no la ampara)
+- 401–402 MHz (operación espacial) o 400.15–401 MHz (investigación espacial), con un radio que llegue a esas frecuencias (el GomSpace AX100U de fábrica cubre 430–440 MHz; EnduroSat UHF II cubre 400–403 MHz). Habría que rehacer el balance de enlace.
+
+## 4. Decisión y siguiente paso
+- Frecuencia de trabajo: 436.5 MHz, definida. Se carga al F03 (2.17, 2.38) como propuesta del proyecto, con la advertencia regulatoria.
+- La consulta formal a SIGET la hace la Universidad: llevarle esta evaluación.
+- Pendiente: confirmar potencia real (2 W o 1 W), ganancia de la Yagi y recalcular el balance con ella.
+`}
 const DOCS=[
  {key:"oficio",name:"Borrador_Oficio_Consulta_SIGET.md",group:"Expediente",fn:docOficio,tasks:[["T-042",80]]},
  {key:"cotiz",name:"Borrador_Solicitud_Cotizacion_Ground_Station.md",group:"Ground station",fn:docCotizacion,tasks:[["G-003",40],["G-002",50]]},
@@ -338,6 +368,7 @@ const DOCS=[
  {key:"exp",name:"Expediente_Tecnico_Preliminar_Indice_y_Estado.md",group:"Expediente",fn:docExped,tasks:[["T-040",30]]},
  {key:"adm",name:"Checklist_Datos_Administrativos.md",group:"Expediente",fn:docAdmin,tasks:[["T-041",10]]},
  {key:"dat",name:"Solicitud_de_Datos_al_Equipo.md",group:"Recopilación",fn:docDatos,tasks:[["T-010",20],["T-011",15],["T-012",20],["T-013",15],["T-014",15],["T-022",15]]},
+ {key:"frecd",name:"Evaluacion_Frecuencia_436_5MHz.md",group:"Análisis regulatorio",fn:docFrec,tasks:[["T-011",60],["T-031",55],["T-033",50],["T-030",55],["T-012",35]]},
  {key:"sug",name:"Opciones_y_Sugerencias_Reunion.md",group:"Recopilación",fn:docSug,tasks:[["T-010",30],["T-011",30],["T-012",25],["T-022",35],["T-030",50],["T-031",40],["T-013",60],["T-033",40]]},
  {key:"bandas",name:"Bandas_Candidatas_Art5.md",group:"Análisis regulatorio",fn:docBandas,tasks:[["T-030",45],["T-031",30]]},
  {key:"gs",name:"Documentacion_Ground_Station.md",group:"Ground station",fn:docGS,tasks:[["G-001",30]]},

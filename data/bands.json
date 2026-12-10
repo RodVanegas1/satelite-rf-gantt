@@ -158,5 +158,21 @@
   "ITU, Regulatory Procedures for Small Satellites",
   "EnduroSat UHF Transceiver II (ficha pública)",
   "ISIS UHF uplink/downlink full duplex transceiver (ficha pública)"
- ]
+ ],
+ "definida": {
+  "centralMHz": 436.5,
+  "banda": [
+   435,
+   438
+  ],
+  "fuente": "Presupuesto de enlace (PDF del equipo, 9 dic 2026) + autorización de Rodrigo",
+  "modulacion": "GMSK BT=0.5",
+  "tasa_bps": [
+   4800,
+   9600,
+   19200
+  ],
+  "canal_kHz": 25,
+  "estado": "Definida por el proyecto; viable técnicamente; regulatoriamente condicionada (servicio de aficionados por satélite, secundario) hasta confirmar con SIGET/CNAF"
+ }
 }
