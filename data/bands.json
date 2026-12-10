@@ -1,12 +1,162 @@
 {
- "aviso":"Candidatas de trabajo (Región 2 de la UIT). Elaboradas por los nodos a partir de conocimiento general del Cuadro de Atribución (Art. 5 RR) y NO verificadas contra la edición vigente del Reglamento de Radiocomunicaciones ni contra el CNAF de SIGET. Ninguna es autorización ni elección de frecuencia.",
- "antena":{"nombre":"ANTS1 (ICD ISIS)","min":145,"max":868,"nota":"Rango declarado en el ICD; confirmar con el fabricante"},
- "bandas":[
-  {"id":"B1","mhz":[137,138],"servicios":"Operación espacial (espacio-Tierra), meteorológico por satélite (s-E), investigación espacial (s-E) — primarios; compartido con fijo/móvil","art5":"Posible primario para telemetría descendente (s-E)","enRangoAntena":false,"riesgo":"Fuera del rango declarado de la antena ANTS1 (145–868 MHz). Congestión por satélites meteorológicos.","verificar":["Cuadro Art. 5 y notas al pie","CNAF de El Salvador","Coordinación UIT (API/CR) y límites de dfp"]},
-  {"id":"B2","mhz":[144,146],"servicios":"Aficionados y aficionados por satélite (primario)","art5":"Solo servicio de aficionados; no apto para misión científica no amateur","enRangoAntena":true,"riesgo":"Uso restringido al servicio de aficionados; la IARU coordina pero no autoriza.","verificar":["Si la misión califica como aficionados","Coordinación IARU (condicional, no es autorización legal)","Licencia SIGET"]},
-  {"id":"B3","mhz":[400.15,401],"servicios":"Operación espacial (s-E), investigación espacial (s-E), móvil por satélite (s-E) — según notas","art5":"Candidata para telemetría descendente de investigación espacial","enRangoAntena":true,"riesgo":"Notas al pie con condiciones de compartición y límites de densidad de flujo.","verificar":["Notas al pie aplicables","CNAF","Coordinación UIT"]},
-  {"id":"B4","mhz":[401,403],"servicios":"Ayudas a la meteorología, exploración de la Tierra por satélite (Tierra-espacio) y meteorológico por satélite (E-s); operación espacial (s-E) en 401–402","art5":"Principalmente telemando/ascendente de plataformas de datos; uso de operación espacial limitado a 401–402 MHz","enRangoAntena":true,"riesgo":"Servicio EESS/MetSat dominante; la misión debe encajar en el servicio.","verificar":["Qué servicio aplica a la misión","Notas al pie","CNAF"]},
-  {"id":"B5","mhz":[435,438],"servicios":"Aficionados por satélite (secundario); radiolocalización (primario en 430–440); EESS activo (secundario)","art5":"Uso típico de CubeSats amateur; secundario: no debe causar interferencia ni reclamar protección","enRangoAntena":true,"riesgo":"Estatus secundario y exigencia de no interferir con radiolocalización.","verificar":["Si aplica servicio de aficionados","Nota 5.282 y condiciones","Coordinación IARU (condicional)","CNAF"]},
-  {"id":"B6","mhz":[860,868],"servicios":"Sin atribución satelital identificada en Región 2 por los nodos","art5":"No se identifica servicio espacial; probablemente solo fijo/móvil","enRangoAntena":true,"riesgo":"Posible no viable para enlace espacial.","verificar":["Cuadro Art. 5 Región 2","CNAF"]}
+ "aviso": "Candidatas de trabajo (Región 2 de la UIT). Elaboradas por los nodos a partir de conocimiento general del Cuadro de Atribución (Art. 5 RR) y NO verificadas contra la edición vigente del Reglamento de Radiocomunicaciones ni contra el CNAF de SIGET. Ninguna es autorización ni elección de frecuencia.",
+ "antena": {
+  "nombre": "ANTS1 (ICD ISIS)",
+  "min": 145,
+  "max": 868,
+  "nota": "Rango declarado en el ICD; confirmar con el fabricante"
+ },
+ "bandas": [
+  {
+   "id": "B1",
+   "mhz": [
+    137,
+    138
+   ],
+   "servicios": "Operación espacial (espacio-Tierra), meteorológico por satélite (s-E), investigación espacial (s-E) — primarios; compartido con fijo/móvil",
+   "art5": "Posible primario para telemetría descendente (s-E)",
+   "enRangoAntena": false,
+   "riesgo": "Fuera del rango declarado de la antena ANTS1 (145–868 MHz). Congestión por satélites meteorológicos.",
+   "verificar": [
+    "Cuadro Art. 5 y notas al pie",
+    "CNAF de El Salvador",
+    "Coordinación UIT (API/CR) y límites de dfp"
+   ]
+  },
+  {
+   "id": "B2",
+   "mhz": [
+    144,
+    146
+   ],
+   "servicios": "Aficionados y aficionados por satélite (primario)",
+   "art5": "Solo servicio de aficionados; no apto para misión científica no amateur",
+   "enRangoAntena": true,
+   "riesgo": "Uso restringido al servicio de aficionados; la IARU coordina pero no autoriza.",
+   "verificar": [
+    "Si la misión califica como aficionados",
+    "Coordinación IARU (condicional, no es autorización legal)",
+    "Licencia SIGET"
+   ]
+  },
+  {
+   "id": "B3",
+   "mhz": [
+    400.15,
+    401
+   ],
+   "servicios": "Operación espacial (s-E), investigación espacial (s-E), móvil por satélite (s-E) — según notas",
+   "art5": "Candidata para telemetría descendente de investigación espacial",
+   "enRangoAntena": true,
+   "riesgo": "Notas al pie con condiciones de compartición y límites de densidad de flujo.",
+   "verificar": [
+    "Notas al pie aplicables",
+    "CNAF",
+    "Coordinación UIT"
+   ]
+  },
+  {
+   "id": "B4",
+   "mhz": [
+    401,
+    403
+   ],
+   "servicios": "Ayudas a la meteorología, exploración de la Tierra por satélite (Tierra-espacio) y meteorológico por satélite (E-s); operación espacial (s-E) en 401–402",
+   "art5": "Principalmente telemando/ascendente de plataformas de datos; uso de operación espacial limitado a 401–402 MHz",
+   "enRangoAntena": true,
+   "riesgo": "Servicio EESS/MetSat dominante; la misión debe encajar en el servicio.",
+   "verificar": [
+    "Qué servicio aplica a la misión",
+    "Notas al pie",
+    "CNAF"
+   ]
+  },
+  {
+   "id": "B5",
+   "mhz": [
+    435,
+    438
+   ],
+   "servicios": "Aficionados por satélite (secundario); radiolocalización (primario en 430–440); EESS activo (secundario)",
+   "art5": "Uso típico de CubeSats amateur; secundario: no debe causar interferencia ni reclamar protección",
+   "enRangoAntena": true,
+   "riesgo": "Estatus secundario y exigencia de no interferir con radiolocalización.",
+   "verificar": [
+    "Si aplica servicio de aficionados",
+    "Nota 5.282 y condiciones",
+    "Coordinación IARU (condicional)",
+    "CNAF"
+   ]
+  },
+  {
+   "id": "B6",
+   "mhz": [
+    860,
+    868
+   ],
+   "servicios": "Sin atribución satelital identificada en Región 2 por los nodos",
+   "art5": "No se identifica servicio espacial; probablemente solo fijo/móvil",
+   "enRangoAntena": true,
+   "riesgo": "Posible no viable para enlace espacial.",
+   "verificar": [
+    "Cuadro Art. 5 Región 2",
+    "CNAF"
+   ]
+  },
+  {
+   "id": "B7",
+   "mhz": [
+    399.9,
+    400.05
+   ],
+   "servicios": "Móvil por satélite (Tierra-espacio), enlaces no vocales de órbita baja (según guía NASA 2015, referencia de EE.UU.)",
+   "art5": "Posible ascendente de telemando; segmento muy angosto (150 kHz)",
+   "enRangoAntena": true,
+   "riesgo": "Ancho muy limitado; verificar si aplica al servicio de la misión.",
+   "verificar": [
+    "Cuadro Art. 5 Región 2",
+    "CNAF",
+    "Coordinación UIT"
+   ]
+  },
+  {
+   "id": "B8",
+   "mhz": [
+    449.75,
+    450.25
+   ],
+   "servicios": "Operación espacial e investigación espacial (Tierra-espacio); requiere coordinación UIT por nota 5.286 (No. 9.21)",
+   "art5": "Posible telemando ascendente de investigación espacial",
+   "enRangoAntena": true,
+   "riesgo": "Coordinación obligatoria; trámite más largo.",
+   "verificar": [
+    "Nota 5.286 y No. 9.21",
+    "CNAF",
+    "Plazo de coordinación"
+   ]
+  },
+  {
+   "id": "B9",
+   "mhz": [
+    2200,
+    2290
+   ],
+   "servicios": "Operación espacial, investigación espacial, EESS (espacio-Tierra) — banda S",
+   "art5": "Descarga de datos científicos de mayor velocidad",
+   "enRangoAntena": false,
+   "riesgo": "Requiere otra antena y radio (fuera de ANTS1); mayor costo de estación terrena.",
+   "verificar": [
+    "Cuadro Art. 5",
+    "CNAF",
+    "Hardware banda S"
+   ]
+  }
+ ],
+ "fuentes": [
+  "NASA, Spectrum guidance for smallsats/CubeSats (2015)",
+  "ISIS TRXVU Option Sheet 03_00",
+  "ITU, Regulatory Procedures for Small Satellites",
+  "EnduroSat UHF Transceiver II (ficha pública)",
+  "ISIS UHF uplink/downlink full duplex transceiver (ficha pública)"
  ]
 }

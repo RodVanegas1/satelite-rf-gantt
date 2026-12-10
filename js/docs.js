@@ -275,6 +275,47 @@ ${rows}
 - La Universidad se encarga de confirmar con SIGET el formulario válido (F03 o GT-DAE-3), de la consulta formal, de los datos personales y de la firma y fecha. El área RF solo entrega los datos técnicos y la frecuencia.
 - Pendiente de RF: ajustar y verificar la frecuencia (Art. 5 y CNAF). La ground station estará en Key Institute (campos 2.9 y 2.10 confirmados).
 `}
+function docSug(){ return `# Opciones y sugerencias para la reunión — BORRADOR (hipótesis por verificar)
+Elaborado por los nodos (Frecuencias, Investigador, RF/Enlace) con fichas públicas de fabricantes y guías de la UIT/NASA. NO son decisión ni autorización. Todo se verifica contra el Art. 5 vigente y el CNAF de SIGET. Misión: investigación científica (radiación y campos electromagnéticos).
+
+## 1. Frecuencias sugeridas (de más a menos defendible para uso científico)
+| Prioridad | Banda (MHz) | Uso | Por qué | Cuidado |
+|---|---|---|---|---|
+| 1 | 401–402 | Telemetría descendente (operación espacial, s-E) | Atribución primaria a operación espacial; en el rango de ANTS1 | Pedir al fabricante del radio una frecuencia personalizada; notas al pie |
+| 2 | 400.15–401 | Telemetría/datos descendentes (investigación espacial s-E) | Atribuida a investigación espacial; en rango de ANTS1 | Límites de densidad de flujo; coordinación UIT |
+| 3 | 449.75–450.25 | Telemando ascendente (investigación espacial E-s) | Atribuida a operación/investigación espacial | Coordinación obligatoria (nota 5.286); trámite más largo |
+| 4 | 137–138 | Telemetría descendente | Operación espacial primaria | Fuera del rango declarado de ANTS1 (145–868 MHz); congestión |
+| 5 | 435–438 | Descendente | Es el valor por defecto de varios radios comerciales | Servicio de aficionados, estatus secundario; solo si la misión califica como aficionados |
+| 6 | 144–146 | Ascendente | Valor por defecto de radios comerciales | Servicio de aficionados; no apto para misión científica no amateur |
+| Futuro | 2200–2290 (banda S) | Datos científicos de alta velocidad | Mayor ancho de banda | Otra antena/radio; mayor costo |
+
+UHF y el rango de la antena no son frecuencias autorizadas. IARU es condicional y no es autorización legal.
+
+## 2. Transceptor (pregunta para Mauricio)
+| Opción | Banda | Potencia | Modulación / protocolo | Nota |
+|---|---|---|---|---|
+| EnduroSat UHF Transceiver II | 400–403 o 435–438 MHz | 30 dBm (comercial) / 33 dBm (aficionado) | GMSK, 1.2–19.6 kbps; AX.25 y CSP; AES-256 | Cubre 400–403: encaja con las bandas 1–2 |
+| ISIS TRXVU (opción UHF/VHF) | Subida 145.8–146 / bajada 435–438 (por defecto); otras frecuencias requieren aprobación de ISISpace | Ver hoja de datos | BPSK (por defecto) o GMSK | Defectos en bandas de aficionados; pedir frecuencia personalizada |
+| ISIS UHF dúplex (267–273 / 312–322 MHz) | Fuera del rango de ANTS1 | 27 dBm | BPSK/FSK, AX.25 | No encaja con la antena ANTS1 |
+Sugerencia: confirmar el modelo que aportará Mauricio y pedirle que admita 400–402 MHz.
+
+## 3. Respuestas sugeridas a las 7 preguntas pendientes
+1. Transceptor: modelo, potencia (≥1 W suficiente para LEO), banda configurable. Sugerencia: EnduroSat UHF II o TRXVU con frecuencia personalizada.
+2. Banda/frecuencia: partir de 401–402 MHz (descendente); definir ascendente aparte; decidir el equipo y verificar CNAF/Art. 5.
+3. Órbita: altura aproximada 400 km (campo 2.36) e inclinación 51° (2.35) ya cargados; confirmar con el lanzador y los pasos sobre El Salvador (unos 4 a 6 por día, de 5 a 10 min cada uno, por calcular).
+4. Antena/radio de la estación terrena: Yagi circular o cruzada UHF con rotor y radio SDR o TNC; cotizar (tarea G-002/G-003).
+5. Protocolo: AX.25 con GMSK o BPSK a 9.6 kbps como base; cifrado de la carga científica con AES-256 si el radio lo permite (nota: el cifrado puede restringir la atribución a aficionados).
+6. Sensores: tipo de radiación aún indefinido (confirmar dosímetro/contador Geiger o detector de partículas) y magnetómetro/sensor de campo eléctrico; estimar volumen de datos por órbita.
+7. Antena del satélite ANTS1: rango declarado 145–868 MHz, 50 Ω, 2 W; en 401–402 MHz está dentro del rango; confirmar el patrón y la integración con el fabricante.
+
+## 4. Qué decidir en la reunión
+- Banda preferida (1.ª y 2.ª opción) y si hay ascendente aparte.
+- Modelo del transceptor y si acepta frecuencia personalizada.
+- Tipo exacto de radiación a medir.
+
+## 5. Fuentes
+NASA spectrum guidance for smallsats (2015); ISIS TRXVU Option Sheet 03_00; UIT, Regulatory Procedures for Small Satellites; fichas públicas de EnduroSat e ISIS.
+`}
 const DOCS=[
  {key:"oficio",name:"Borrador_Oficio_Consulta_SIGET.md",group:"Expediente",fn:docOficio,tasks:[["T-042",80]]},
  {key:"cotiz",name:"Borrador_Solicitud_Cotizacion_Ground_Station.md",group:"Ground station",fn:docCotizacion,tasks:[["G-003",40],["G-002",50]]},
@@ -287,6 +328,7 @@ const DOCS=[
  {key:"exp",name:"Expediente_Tecnico_Preliminar_Indice_y_Estado.md",group:"Expediente",fn:docExped,tasks:[["T-040",30]]},
  {key:"adm",name:"Checklist_Datos_Administrativos.md",group:"Expediente",fn:docAdmin,tasks:[["T-041",10]]},
  {key:"dat",name:"Solicitud_de_Datos_al_Equipo.md",group:"Recopilación",fn:docDatos,tasks:[["T-010",20],["T-011",15],["T-012",20],["T-013",15],["T-014",15],["T-022",15]]},
+ {key:"sug",name:"Opciones_y_Sugerencias_Reunion.md",group:"Recopilación",fn:docSug,tasks:[["T-010",30],["T-011",30],["T-012",25],["T-022",25],["T-030",50],["T-031",40]]},
  {key:"bandas",name:"Bandas_Candidatas_Art5.md",group:"Análisis regulatorio",fn:docBandas,tasks:[["T-030",45],["T-031",30]]},
  {key:"gs",name:"Documentacion_Ground_Station.md",group:"Ground station",fn:docGS,tasks:[["G-001",30]]},
  {key:"fin",name:"Checklist_Revision_Final_Paquete.md",group:"Expediente",fn:docFinal,tasks:[["T-044",15]]}
