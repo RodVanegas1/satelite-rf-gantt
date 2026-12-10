@@ -43,7 +43,7 @@ Satélite científico tipo CubeSat que recopilará datos de radiación y de camp
 | Altitud / tipo de órbita | ${fv("2.36","altitud")} / ${fv("2.37","tipo de satélite")} |
 | Nombre del satélite | ${fv("2.33","nombre del satélite")} |
 
-## Preguntas a SIGET
+## Preguntas a SIGET (la consulta formal la presenta la Universidad)
 1. ¿Qué trámite aplica a un satélite propio de una institución académica/científica y a su estación terrena?
 2. ¿Cuál formulario está vigente para este caso: GT-InAdERTH-F03 o GT-DAE-3?
 3. ¿Qué documentación administrativa y técnica se debe adjuntar?
@@ -254,7 +254,7 @@ Objetivo: paquete congelado el ${TK("M-004")?TK("M-004").start:"2026-12-23"}; pr
 - [ ] Oficio a SIGET revisado y firmado
 - [ ] Parámetros de RF confirmados por Mauricio
 - [ ] Ningún dato supuesto presentado como definitivo
-- [ ] Confirmado con SIGET qué formulario está vigente (F03 / GT-DAE-3)
+- [ ] Formulario vigente (F03 / GT-DAE-3): lo confirma la Universidad ante SIGET (no es tarea del área RF)
 - [ ] Paquete JAXA revisado
 - [ ] Copia de respaldo cifrada exportada
 `}
@@ -272,7 +272,8 @@ ${rows}
 ## Reglas
 - No se fija ninguna frecuencia (campos 2.17/2.38 del F03) hasta decidirlo el equipo y verificar CNAF y Art. 5 vigente.
 - IARU es condicional y no es autorización legal.
-- Confirmar con SIGET si el formulario válido es F03 o GT-DAE-3.
+- La Universidad se encarga de confirmar con SIGET el formulario válido (F03 o GT-DAE-3), de la consulta formal, de los datos personales y de la firma y fecha. El área RF solo entrega los datos técnicos y la frecuencia.
+- Pendiente de RF: ajustar y verificar la frecuencia (Art. 5 y CNAF). La ground station estará en Key Institute (campos 2.9 y 2.10 confirmados).
 `}
 const DOCS=[
  {key:"oficio",name:"Borrador_Oficio_Consulta_SIGET.md",group:"Expediente",fn:docOficio,tasks:[["T-042",80]]},

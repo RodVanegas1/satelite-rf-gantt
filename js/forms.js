@@ -49,7 +49,7 @@ const F03=[
  ["2.38","B","B · Frecuencia central de Tx (satélite)",1,["frecuencia central de tx del satélite","frecuencia de downlink","frecuencia de bajada"],"No fijar sin CNAF / Art. 5 del RR."],
  ["2.39","B","B · Ancho de banda de Tx (satélite)",1,["ancho de banda de tx del satélite","ancho de banda del satélite"],""],
  ["N","S3","Notas",0,["notas"],""],
- ["FS","S3","Fecha, firma y sello",1,[],"Solo lo hace la persona autorizada, en el formulario oficial.",null,0,1]
+ ["FS","S3","Fecha, firma y sello",0,[],"A cargo de la Universidad: firma y fecha las define la universidad (fuera del alcance de RF).",null,0,1]
 ].map(a=>({id:a[0],sec:a[1],label:a[2],req:!!a[3],kw:a[4]||[],note:a[5]||"",opts:a[6]||null,local:!!a[7],human:!!a[8]}));
 const F03SEC={S1:"1 · Datos generales",S2:"2 · Datos técnicos generales",A:"Estación A (terrena)",B:"Estación B (satélite)",S3:"Cierre"};
 const F03TASK={S1:"F-001",S2:"F-002",A:"F-003",B:"F-004",S3:"F-005"};
