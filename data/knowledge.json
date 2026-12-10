@@ -287,10 +287,7 @@
   "conf": "enciclopedia",
   "rel": "",
   "group": "reg",
-  "tasks": [
-   "J-050",
-   "J-052"
-  ],
+  "tasks": [],
   "by": "nodo Investigador (workflow)",
   "t": 1796850461588,
   "v": 1,
@@ -306,10 +303,7 @@
   "conf": "enciclopedia",
   "rel": "",
   "group": "reg",
-  "tasks": [
-   "J-052",
-   "M-J5"
-  ],
+  "tasks": [],
   "by": "nodo Investigador (workflow)",
   "t": 1796850462304,
   "v": 1,

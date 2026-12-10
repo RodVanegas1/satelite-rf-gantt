@@ -284,7 +284,7 @@ ${rows}
 
 /* ===================== registro ===================== */
 const DEFS=[
- ["p1","00_PRINCIPAL_1_Expediente_SIGET_F03.md","Expediente y SIGET",P1,[["T-044",25],["T-042",85],["J-050",35]],"principal"],
+ ["p1","00_PRINCIPAL_1_Expediente_SIGET_F03.md","Expediente y SIGET",P1,[["T-044",25],["T-042",85]],"principal"],
  ["p2","00_PRINCIPAL_2_Diseno_RF_y_Balance_de_Enlace.md","Arquitectura",P2,[["T-011",75],["T-020",55],["T-021",55],["T-033",80],["T-010",55]],"principal"],
  ["p3","00_PRINCIPAL_3_Ground_Station_y_Presupuesto.md","Ground station",P3,[["G-002",90]],"principal"],
  ["p4","00_PRINCIPAL_4_Cronograma_Hitos_y_Riesgos.md","Gestión",P4,[],"principal"],

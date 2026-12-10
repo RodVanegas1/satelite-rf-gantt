@@ -9,7 +9,7 @@ const slug=g=>String(g).replace(/[^A-Za-z0-9]+/g,"_").slice(0,60)||"x";
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),2600)}
 
 /* ============ DATOS INICIALES (genéricos; sin datos confidenciales) ============ */
-const G0="0 · Base documental",G1="1 · Recopilación técnica",G2="2 · Arquitectura de enlaces",G3="3 · Análisis regulatorio",G4="4 · Expediente y SIGET",G5="5 · UIT (peor caso 2027-2028)",G6="6 · JAXA · Seguridad y comunicación",G7="7 · Gestión y calendario",G8="8 · Ground station y presupuestos";
+const G0="0 · Base documental",G1="1 · Recopilación técnica",G2="2 · Arquitectura de enlaces",G3="3 · Análisis regulatorio",G4="4 · Expediente y SIGET",G5="5 · UIT (peor caso 2027-2028)",G7="7 · Gestión y calendario",G8="8 · Ground station y presupuestos";
 const T=(id,name,group,start,end,progress,owner,notes,deps=[],type="task",status="auto")=>({id,name,group,start,end,progress,status,owner,notes,type,deps});
 const EST="Estimación de planificación (peor caso). No es un plazo oficial: confirmar con la entidad.";
 const SEED=[
@@ -56,15 +56,6 @@ const SEED=[
  T("T-054","Procesamiento y publicación por la UIT (peor caso ≈ 3 meses)",G5,"2027-06-21","2027-09-20",0,"UIT",EST,["T-053"],"task","plan"),
  T("T-055","Comentarios y coordinación con otras administraciones (peor caso ≈ 4 meses)",G5,"2027-09-21","2028-01-21",0,"UIT / SIGET","Si el lanzamiento ocurre antes, confirmar con SIGET/UIT qué debe estar completado: no asumirlo. "+EST,["T-054"],"task","plan"),
  T("M-007","Resultado del proceso UIT (peor caso)",G5,"2028-01-21","2028-01-21",0,"UIT","",["T-055"],"mt"),
- /* 6 · JAXA */
- T("J-050","Preparar paquete de documentos para JAXA (RF + seguridad)",G6,"2026-12-14","2026-12-23",0,"Coordinación + Área RF","Entregar a JAXA solo parámetros de RF confirmados. Confirmar con JAXA el formato exacto.",["T-033","T-040"]),
- T("M-J3","Presentación de documentos a JAXA — 4 de enero de 2027",G6,"2027-01-04","2027-01-04",0,"Coordinación","Se presenta el 4 de enero por las vacaciones del equipo.",["J-050"],"ms"),
- T("J-052","Revisión de seguridad de JAXA, ronda 1 (peor caso ≈ 3 meses)",G6,"2027-01-05","2027-04-05",0,"JAXA","Duración tomada de la experiencia del equipo (≈ 3 meses por documentos). "+EST,["M-J3"],"task","plan"),
- T("J-053","Responder comentarios de JAXA (ronda 1)",G6,"2027-04-06","2027-04-27",0,"Área RF",EST,["J-052"],"task","plan"),
- T("J-054","Revisión de JAXA, ronda 2 y aprobación de la fase (peor caso ≈ 2 meses)",G6,"2027-04-28","2027-06-27",0,"JAXA",EST,["J-053"],"task","plan"),
- T("M-J4","Aprobación de seguridad de JAXA (peor caso)",G6,"2027-06-28","2027-06-28",0,"JAXA","Si JAXA responde antes, el resto se adelanta.",["J-054"],"mt"),
- T("J-056","Seguimiento y comunicación con JAXA (correos / reuniones)",G6,"2027-01-05","2027-06-28",0,"Coordinación","Registrar cada comunicación en la pestaña Actividad.",[],"task","plan"),
- T("M-J5","Confirmar ventana de lanzamiento y requisitos de interfaz con JAXA",G6,"2027-01-29","2027-01-29",0,"Coordinación","Fecha tentativa: define qué plazos de SIGET/UIT son críticos.",[],"mt"),
 
  /* 8 · Ground station y presupuestos (los precios y especificaciones NO se inventan: se llenan con las cotizaciones reales) */
  T("F-001","F03 · §1 Datos generales (solicitante, representante, notificaciones, NIT, correo)",G4,"2026-12-09","2026-12-12",0,"Dirección del proyecto","Campos 1.1–1.7 del formulario GT-InAdERTH-F03. Los llena el nodo Redactor cuando aparecen en los archivos; una persona confirma.",["T-041"]),
@@ -85,9 +76,10 @@ const SEED=[
  /* 7 · Gestión */
  T("T-015","Gantt completo del área RF (proyección total con tiempos de aprobación)",G7,"2026-12-09","2026-12-14",70,"Área RF","Pedido: tenerlo completo el fin de semana o a inicios de la otra semana."),
  T("M-005","Gantt completo compartido con el equipo",G7,"2026-12-14","2026-12-14",0,"Área RF","",["T-015"],"ms"),
+ T("R-001","Reuniones de seguimiento con JAXA: compartir cómo va la parte del área RF",G7,"2027-01-11","2027-06-25",0,"Coordinación","Solo reuniones informativas. La revisión de seguridad y el paquete de JAXA los lleva otra área, no el área RF. Registrar cada reunión en la pestaña Actividad.",[],"task","plan"),
  T("T-016","Vacaciones del equipo (sin avance ni respuestas)",G7,"2026-12-24","2027-01-03",0,"Equipo","Ajustar a las fechas reales de vacaciones.",[],"task","plan"),
 ].map((t,i)=>({...t,order:i}));
-const SEED_VER=5, SEED_REMOVED=["J-036","J-037","J-038","J-039","J-040","J-041","J-042","M-J1","M-J2"];
+const SEED_VER=6, SEED_REMOVED=["J-050","J-052","J-053","J-054","J-056","M-J3","M-J4","M-J5","J-036","J-037","J-038","J-039","J-040","J-041","J-042","M-J1","M-J2"];
 const SEED_DEPS=Object.fromEntries(SEED.map(t=>[t.id,t.deps]));
 
 /* ============ ESTADO ============ */

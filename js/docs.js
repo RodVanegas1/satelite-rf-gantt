@@ -7,7 +7,6 @@ const SECKW=[ // [fragmento del nombre de la sección, palabras clave ponderadas
  ["Análisis regulatorio",["cnaf","atribución","atribucion","reglamento de radiocomunicaciones","art. 5","eess","srs","clasificación del servicio","iaru"]],
  ["Expediente y SIGET",["siget","f03","gt-inaderth","gt-dae","expediente","oficio","solicitud de frecuencias","formulario"]],
  ["UIT",["uit","itu","api","coordination request","spacecap","gims","mifr","inscripción","inscripcion","notificación"]],
- ["JAXA",["jaxa","kibo","kibō","iss","seguridad de lanzamiento","safety","lanzamiento","launch","deployer"]],
  ["Gestión",["cronograma","gantt","calendario","vacaciones","agenda","proyección","proyeccion"]],
  ["Ground station",["ground station","estación terrena","estacion terrena","cotización","cotizacion","presupuesto","proveedor","rotor","antena de seguimiento","cotizar"]]
 ];
@@ -83,23 +82,10 @@ Se solicita cotización de equipos y servicios para una estación terrena de com
 ## Información que debe incluir la oferta
 Precio unitario y total por rubro · impuestos · plazo de entrega a El Salvador · garantía · vigencia de la oferta · condiciones de pago · soporte técnico.
 `}
-function docIndiceJaxa(){ const F=Object.values(files).filter(f=>!f.gen||true).sort((a,b)=>a.name.localeCompare(b.name));
-  return `# Índice del paquete de documentos para JAXA — BORRADOR
-Presentación prevista: ${TK("M-J3")?TK("M-J3").start:"2027-01-04"} · Confirmar con JAXA el formato exacto antes de enviar.
-
-## Documentos disponibles en el repositorio del equipo (${F.length})
-${F.map(f=>`- [${f.gen?"generado":"subido"}] ${f.name} — sección: ${f.group||"sin clasificar"}`).join("\n")||"- (ninguno todavía)"}
-
-## Verificación (lo marca una persona)
-- [ ] Parámetros de RF confirmados (frecuencias, potencia, modulación)
-- [ ] Formulario F03 completo y confirmado (${fmStats().conf}/${fmStats().total} campos)
-- [ ] Respuesta/criterio de SIGET sobre procedimiento y banda
-- [ ] Documentación de seguridad solicitada por JAXA
-`}
 function docProyeccion(){ const all=Object.values(tasks), ms=all.filter(t=>isMs(t)).sort((a,b)=>a.start<b.start?-1:1), G=[...new Set(all.map(t=>t.group))].sort();
   const pr=g=>{ const L=all.filter(t=>t.group===g&&!isMs(t)); return L.length?Math.round(L.reduce((x,t)=>x+prog(t),0)/L.length):0 };
   return `# Proyección de fechas — peor caso — generado ${new Date().toLocaleDateString("es-SV")}
-Presentación a SIGET y JAXA: 4 de enero de 2027 (vacaciones del equipo 24 dic – 3 ene). Aprobación de documentos estimada en ≈3 meses por revisión.
+Presentación a SIGET: 4 de enero de 2027 (vacaciones del equipo 24 dic – 3 ene). Aprobación de documentos estimada en ≈3 meses por revisión.
 Todo lo marcado «plan» es estimación de planificación, no plazo oficial.
 
 ## Avance por sección
@@ -255,7 +241,6 @@ Objetivo: paquete congelado el ${TK("M-004")?TK("M-004").start:"2026-12-23"}; pr
 - [ ] Parámetros de RF confirmados por Mauricio
 - [ ] Ningún dato supuesto presentado como definitivo
 - [ ] Formulario vigente (F03 / GT-DAE-3): lo confirma la Universidad ante SIGET (no es tarea del área RF)
-- [ ] Paquete JAXA revisado
 - [ ] Copia de respaldo cifrada exportada
 `}
 function docBandas(){ const B=(typeof BANDS!=="undefined"&&BANDS)||null; if(!B)return "# Bandas candidatas (Art. 5)\nPendiente: el nodo Frecuencias aún no cargó data/bands.json.";
@@ -369,7 +354,6 @@ Resumen: ${L.filter(a=>a.sev==="err").length} crítico(s), ${L.filter(a=>a.sev==
 const DOCS=[
  {key:"oficio",name:"Borrador_Oficio_Consulta_SIGET.md",group:"Expediente",fn:docOficio,tasks:[["T-042",80]]},
  {key:"cotiz",name:"Borrador_Solicitud_Cotizacion_Ground_Station.md",group:"Ground station",fn:docCotizacion,tasks:[["G-003",40],["G-002",50]]},
- {key:"jaxa",name:"Borrador_Indice_Paquete_JAXA.md",group:"JAXA",fn:docIndiceJaxa,tasks:[["J-050",25]]},
  {key:"proy",name:"Proyeccion_de_Fechas_Peor_Caso.md",group:"Gestión",fn:docProyeccion,tasks:[["T-015",90]]},
  {key:"f03",name:"Hoja_de_llenado_F03.md",group:"Expediente",fn:docF03,tasks:[]},
  {key:"arq",name:"Arquitectura_de_Comunicaciones_y_Matriz_de_Enlaces.md",group:"Arquitectura",fn:docArq,tasks:[["T-020",40],["T-021",40]]},
