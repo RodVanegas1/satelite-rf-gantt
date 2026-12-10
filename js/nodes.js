@@ -23,6 +23,7 @@ const NODES=[
  {id:"frec",name:"Frecuencias",icon:"📻",desc:"Evalúa bandas candidatas dentro del rango de la antena frente al Art. 5 y su viabilidad"},
  {id:"mem",name:"Memoria",icon:"💾",desc:"Consolida y guarda el aprendizaje"}
 ];
+const SUBSTEPS=[];
 const ns={}; NODES.forEach(n=>ns[n.id]={status:"idle",doing:"En espera",count:0,last:0});
 let nRunning=localStorage.getItem("gantt.nodes")!=="0", nCycle=0, aiBudget=15, aiDeep=localStorage.getItem("gantt.aideep")==="1", _nbusy=false, _offlineUntil=0, _lastCoh="", _built=false;
 
@@ -250,7 +251,7 @@ async function nodesTick(force){
   if(_nbusy||(!nRunning&&!force))return;
   
   _nbusy=true; nCycle++; _aiTick=false;
-  try{ for(const [id,step] of [["coh",stepCoh],["coh",stepRevisa],["sint",stepSint],["rf",stepRF],["reg",stepReg],["inv",stepInv],["doc",stepDoc],["red",stepRed],["plan",stepPlan],["ped",stepQueue],["frec",stepFrec],["mem",stepMem]]){
+  try{ for(const [id,step] of [["coh",stepCoh],["coh",stepRevisa],["sint",stepSint],["rf",stepRF],["reg",stepReg],["inv",stepInv],["doc",stepDoc],["red",stepRed],["plan",stepPlan],["ped",stepQueue],["frec",stepFrec],["mem",stepMem],...SUBSTEPS]){
       try{ await step() }catch(e){ ns[id].status="error"; ns[id].doing="Error: "+clip(e.message||e,90); learnAdd(id,"error: "+clip(e.message||e,100)); logHealth("fallo","nodo "+id+": "+(e.message||e)) } } }
   finally{ _nbusy=false; renderNodes() }
 }
