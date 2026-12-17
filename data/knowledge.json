@@ -14,8 +14,8 @@
    "T-011"
   ],
   "by": "nodo Investigador (workflow)",
-  "t": 1796847085670,
-  "v": 1,
+  "t": 1797466045680,
+  "v": 2,
   "sig": "Banda UHF mencionada para la antena del CubeSat"
  },
  {
@@ -33,8 +33,8 @@
    "T-020"
   ],
   "by": "nodo Investigador (workflow)",
-  "t": 1796847086282,
-  "v": 1,
+  "t": 1797466046203,
+  "v": 2,
   "sig": "Plataforma del satélite"
  },
  {
@@ -51,8 +51,8 @@
    "T-033"
   ],
   "by": "nodo Investigador (workflow)",
-  "t": 1796847086945,
-  "v": 1,
+  "t": 1797466046759,
+  "v": 2,
   "sig": "Cálculo de potencia/ganancia/pérdidas del enlace"
  },
  {
@@ -70,8 +70,8 @@
    "T-020"
   ],
   "by": "nodo Investigador (workflow)",
-  "t": 1796847087523,
-  "v": 1,
+  "t": 1797466047320,
+  "v": 2,
   "sig": "Corrimiento de frecuencia en órbita baja"
  },
  {
@@ -88,8 +88,8 @@
    "T-013"
   ],
   "by": "nodo Investigador (workflow)",
-  "t": 1796847088138,
-  "v": 1,
+  "t": 1797466047983,
+  "v": 2,
   "sig": "Tipo de órbita y tiempos de visibilidad"
  },
  {
