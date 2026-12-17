@@ -199,8 +199,8 @@
    "T-032"
   ],
   "by": "nodo Investigador (workflow)",
-  "t": 1796849788629,
-  "v": 1,
+  "t": 1797512974039,
+  "v": 2,
   "sig": "Cuándo aplicaría coordinación IARU"
  },
  {
@@ -217,8 +217,8 @@
    "T-032"
   ],
   "by": "nodo Investigador (workflow)",
-  "t": 1796849789205,
-  "v": 1,
+  "t": 1797512974766,
+  "v": 2,
   "sig": "La IARU coordina frecuencias, no otorga licencias"
  },
  {
@@ -236,8 +236,8 @@
    "T-043"
   ],
   "by": "nodo Investigador (workflow)",
-  "t": 1796849789811,
-  "v": 1,
+  "t": 1797512975368,
+  "v": 2,
   "sig": "Autoridad nacional ante la que se tramita"
  },
  {
@@ -254,8 +254,8 @@
    "G-002"
   ],
   "by": "nodo Investigador (workflow)",
-  "t": 1796849790385,
-  "v": 1,
+  "t": 1797512975928,
+  "v": 2,
   "sig": "Opción habitual de radio para estaciones terrenas pequeñas"
  },
  {
@@ -273,8 +273,8 @@
    "G-002"
   ],
   "by": "nodo Investigador (workflow)",
-  "t": 1796849790961,
-  "v": 1,
+  "t": 1797512976494,
+  "v": 2,
   "sig": "Equipo para seguir el satélite desde la estación terrena"
  },
  {
