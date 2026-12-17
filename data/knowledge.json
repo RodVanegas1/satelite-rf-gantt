@@ -106,8 +106,8 @@
    "T-022"
   ],
   "by": "nodo Investigador (workflow)",
-  "t": 1796847824118,
-  "v": 1,
+  "t": 1797486895370,
+  "v": 2,
   "sig": "Segmento terreno del enlace"
  },
  {
@@ -125,8 +125,8 @@
    "T-021"
   ],
   "by": "nodo Investigador (workflow)",
-  "t": 1796847824626,
-  "v": 1,
+  "t": 1797486895903,
+  "v": 2,
   "sig": "Enlace de datos de estado del satélite"
  },
  {
@@ -144,8 +144,8 @@
    "T-051"
   ],
   "by": "nodo Investigador (workflow)",
-  "t": 1796847825155,
-  "v": 1,
+  "t": 1797486896669,
+  "v": 2,
   "sig": "Marco internacional de bandas y servicios"
  },
  {
@@ -163,8 +163,8 @@
    "T-052"
   ],
   "by": "nodo Investigador (workflow)",
-  "t": 1796847825759,
-  "v": 1,
+  "t": 1797486897266,
+  "v": 2,
   "sig": "Registro internacional de frecuencias satelitales"
  },
  {
@@ -181,8 +181,8 @@
    "T-030"
   ],
   "by": "nodo Investigador (workflow)",
-  "t": 1796847826388,
-  "v": 1,
+  "t": 1797486897963,
+  "v": 2,
   "sig": "Clasificación del servicio de la carga útil"
  },
  {
